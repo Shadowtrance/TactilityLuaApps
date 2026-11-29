@@ -79,18 +79,49 @@ Pros: one ELF load, one interpreter, lowest RAM, no per-package runner, no ABI
 drift. Cons: largest design; the current `lua_runtime` module deliberately avoids
 LVGL so it can load at boot, and a UI service adds lifecycle/architecture work.
 
-### 3. Singleton runner app + request queue (framework workaround)
+### 3. Thin launcher + shared runner app (no firmware change)
 
-Keep a single runner app instance and pass it a script path through a settings
-key or a small request service. A script package still needs a binary to launch,
-unless the app framework grows an "alias/launcher" app type. Not simpler than 1.
+Every script package still needs a binary, but it doesn't have to be the runner.
+Ship a tiny `lua_launcher` (a few kB, app APIs only) in the LuaRuntime package
+and let `make_lua_app.py` copy it into the script package instead of
+`lua_runner`.
+
+On launch the launcher:
+
+1. reads its own app id/install dir (the script app is the topmost app),
+2. starts the runtime package's hidden `lua.runner` app with arguments
+   `[script path, script app id, script install dir]`,
+3. closes itself.
+
+The shared runner already accepts a script path as `argv[0]`. It needs two
+small additions:
+
+- use the script app's data directory for `tactility.settings` (the runtime
+  currently derives it from the topmost app, which would be `lua.runner`), via a
+  new `lua_runtime_set_data_directory()` in the LuaRuntime module;
+- read the script package's `lua.runtime.api` and display name from the passed
+  install dir.
+
+Pros: no firmware change, no per-package 120–165 kB runner, one runner version
+for all scripts, launcher tiles keep working. Cons: still one ELF load per
+launch; a per-package tiny launcher binary; starting a second script while one
+is open fails because the runner app is a singleton.
+
+This is the realistic "stay inside LuaRuntime" option. Option 2 (resident UI
+module) needs the module to load after LVGL, which is a firmware load-order
+change, so it is out for now.
 
 ## Recommendation
 
-Start with **Option 1** tonight. It removes the per-package runner and ABI drift
-with a bounded firmware change, and it can be tested on the simulator plus one
-device quickly. Keep Option 2 as the follow-up if we want the runner to stay
-resident and save the per-launch load.
+If firmware changes are on the table, **Option 1** is the cleanest (no launcher
+hop, no singleton restriction). If the work must stay inside the LuaRuntime
+package, **Option 3** is the path: a tiny launcher per script package and the
+shared `lua.runner` app. It keeps launcher tiles and removes the ABI drift; the
+only real cost is the extra app hop and the singleton runner.
+
+Option 2 (resident module) needs a module loaded after LVGL, which is a firmware
+change; park it until we decide that a resident interpreter is worth the
+framework work.
 
 ## Test plan
 
