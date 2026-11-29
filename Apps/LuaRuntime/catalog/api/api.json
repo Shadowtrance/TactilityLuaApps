@@ -1,6 +1,6 @@
 {
   "title": "Tactility Lua API",
-  "entry_count": 682,
+  "entry_count": 683,
   "modules": [
     {
       "name": "tactility.app",
@@ -2127,7 +2127,7 @@
           "group": "Functions",
           "description": "The object new widgets parent to by default.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 105
+          "line": 113
         },
         {
           "id": "lvgl.theme_color_primary",
@@ -2196,6 +2196,17 @@
           "line": 74
         },
         {
+          "id": "lvgl.theme_dark",
+          "name": "theme_dark",
+          "owner": "lvgl",
+          "kind": "function",
+          "signature": "lvgl.theme_dark()",
+          "group": "Functions",
+          "description": "Scripts pick artwork that contrasts with the theme.",
+          "source": "lua_runner/main/Source/luavgl/bindings.cpp",
+          "line": 80
+        },
+        {
           "id": "lvgl.theme_lerp",
           "name": "theme_lerp",
           "owner": "lvgl",
@@ -2204,7 +2215,7 @@
           "group": "Functions",
           "description": ", defaulting to the theme's spacing.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 80
+          "line": 88
         },
         {
           "id": "lvgl.hardware_keyboard_available",
@@ -2215,7 +2226,7 @@
           "group": "Functions",
           "description": "True when a started, non-restricted hardware keyboard is present.\n\nThis is the same check the firmware uses to decide whether to offer its\non-screen keyboard, so a script can hide its own software keyboard when the\nuser is typing on real keys. A keypad, encoder or trackball is registered as\na keyboard device but is marked restricted, so it does not count.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 97
+          "line": 105
         },
         {
           "id": "lvgl.HOR_RES",
@@ -2226,7 +2237,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 110
+          "line": 118
         },
         {
           "id": "lvgl.VER_RES",
@@ -2237,7 +2248,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 115
+          "line": 123
         },
         {
           "id": "lvgl.PCT",
@@ -2248,7 +2259,7 @@
           "group": "Constructors",
           "description": "LV_PCT is a macro taking an argument, so it cannot be a plain constant.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 121
+          "line": 129
         },
         {
           "id": "lvgl.GRID_FR",
@@ -2259,7 +2270,7 @@
           "group": "Constructors",
           "description": "LV_GRID_FR is a macro taking an argument, used in `obj:grid()`.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 127
+          "line": 135
         },
         {
           "id": "lvgl.spinner_image",
@@ -2270,7 +2281,7 @@
           "group": "Functions",
           "description": "The firmware's spinner image as an opaque image-descriptor handle.\n\nImage widgets and image buttons accept a path or a descriptor. There is no image\ndecoder for the device's SVG icons turned on, so a script that wants to try an image\nsource needs at least one built-in descriptor to pass.",
           "source": "lua_runner/main/Source/luavgl/bindings.cpp",
-          "line": 139
+          "line": 147
         },
         {
           "id": "lvgl.Event:on",

@@ -86,6 +86,25 @@ tt screenshot --host localhost out.png
 Start **Lua** from the launcher (or use the development shell/app-start), then
 open an example. The simulator's script folder is `/mnt/lua` by default.
 
+## Device profiles
+
+The simulator offers the device profiles from
+`Devices/simulator/Source/SimulatorProfile.cpp`: Default, CL-32, T-Deck,
+T-Lora Pager, PaperS3, Waveshare 3.97 EPD, Tab5 and myPuter. The e-paper
+profiles (540x960 and 800x480) are monochrome and use the device font size, which
+is how the Weather layout is checked for wrapping and for the mono artwork.
+Cardputer was removed because the device no longer exists in the firmware; T5
+4.7 EPD was left out because PaperS3 is effectively the same panel.
+
+The selection is stored in `data/tactility/simulator_profile.txt` as the profile
+name on the first line and `default`, `landscape` or `portrait` on the second.
+Changing it through the Appearance settings resets that profile's saved
+appearance; editing the file directly does not.
+
+The Weather example is checked in the simulator for all four appearance
+combinations: regular/light, regular/dark, mono/light and mono/dark. The same
+combinations work on a colour device (mono style is selectable there too).
+
 ## Network
 
 The firmware's `http-module` has POSIX implementations of the streaming client

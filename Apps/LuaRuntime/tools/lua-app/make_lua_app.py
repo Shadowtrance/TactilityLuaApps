@@ -155,6 +155,16 @@ def main():
     )
     parser.add_argument("--platform", action="append", help=f"target platform, repeatable (default {DEFAULT_PLATFORM})")
     parser.add_argument("--runner", help="lua_runner binary to ship (default: the built LuaRuntime runner for each platform)")
+    parser.add_argument(
+        "--shared-runner",
+        action="store_true",
+        help="do not ship the runner; use the one installed by the LuaRuntime package",
+    )
+    parser.add_argument(
+        "--runner-package",
+        default="tactility.luaruntime",
+        help="package id that provides the shared runner (default: tactility.luaruntime)",
+    )
     parser.add_argument("--icon", help="colour icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--mono-icon", help="monochrome icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--assets", help="directory copied to the package's assets/ folder")
@@ -205,14 +215,15 @@ def main():
     sdk = read_sdk_version()
 
     runners = {}
-    for platform in platforms:
-        runner = Path(args.runner).expanduser() if args.runner else default_runner(platform)
-        if not runner.is_file():
-            fail(
-                f"{runner}: no lua_runner for {platform}. "
-                "Build LuaRuntime first (tt app build --path Apps/LuaRuntime) or pass --runner."
-            )
-        runners[platform] = runner
+    if not args.shared_runner:
+        for platform in platforms:
+            runner = Path(args.runner).expanduser() if args.runner else default_runner(platform)
+            if not runner.is_file():
+                fail(
+                    f"{runner}: no lua_runner for {platform}. "
+                    "Build LuaRuntime first (tt app build --path Apps/LuaRuntime) or pass --runner."
+                )
+            runners[platform] = runner
 
     icon = Path(args.icon).expanduser() if args.icon else None
     mono_icon = Path(args.mono_icon).expanduser() if args.mono_icon else None
@@ -263,6 +274,7 @@ def main():
         f"app.0.id={app_id}",
         f"app.0.name={name}",
         "app.0.binary=lua_runner",
+        *(["app.0.binary.package=" + args.runner_package] if args.shared_runner else []),
         # Module loading nests the Lua parser inside require(), and the scheduler's
         # default stack is too small for that on ESP targets. ESP-IDF counts bytes.
         "app.0.stack.depth=32768",

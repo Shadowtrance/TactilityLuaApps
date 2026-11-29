@@ -76,6 +76,14 @@ int lvgl_theme_mono(lua_State* state) {
     return 1;
 }
 
+/** `lvgl.theme_dark()` - scripts pick artwork that contrasts with the theme. */
+int lvgl_theme_dark(lua_State* state) {
+    LvglThemeSettings settings;
+    lvgl_theme_get_settings(&settings);
+    lua_pushboolean(state, settings.is_dark);
+    return 1;
+}
+
 /** `theme_lerp(compact, regular [, percent])`, defaulting to the theme's spacing. */
 int lvgl_theme_lerp_value(lua_State* state) {
     const auto compact = static_cast<int32_t>(luaL_checkinteger(state, 1));
@@ -152,6 +160,7 @@ const luaL_Reg lvgl_functions[] = {
     { "theme_spacing", lvgl_theme_spacing },
     { "theme_size", lvgl_theme_size },
     { "theme_mono", lvgl_theme_mono },
+    { "theme_dark", lvgl_theme_dark },
     { "theme_lerp", lvgl_theme_lerp_value },
     { "hardware_keyboard_available", lvgl_hardware_keyboard_available },
     { "HOR_RES", lvgl_horizontal_resolution },

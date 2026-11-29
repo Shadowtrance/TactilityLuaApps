@@ -1,6 +1,6 @@
 # Shared Lua runner — plan
 
-Status: proposal, not implemented. Written 2026-11-28 for the evening session.
+Status: **Option 1 implemented as a local prototype** (firmware changes uncommitted).
 
 ## Goal
 
@@ -28,35 +28,56 @@ missing, `abort()` in the runner, etc.). Those failures happened twice today.
 
 ## Options
 
-### 1. Shared binary path in the manifest (smallest)
+### 1. Binary provided by another package (implemented)
 
-Allow `app.N.binary` to contain a relative path that stays under
-`/sdcard/tactility/app`, for example:
+The app manifest gains an optional `app.N.binary.package=<package id>`. When it
+is present, the `app.N.binary` filename is resolved from that package's install
+directory instead of the script app's:
 
 ```properties
-app.0.binary=../../tactility.luaruntime/bin/esp32s3/lua_runner
+app.0.binary=lua_runner
+app.0.binary.package=tactility.luaruntime
 ```
 
-The package still installs only `lua/`, `assets/`, icons and the manifest. The
-runner is loaded from the runtime package; the app id is still the script app, so
-the script path resolution is unchanged.
+The package installs only `lua/`, `assets/`, icons and the manifest. The loaded
+app id/context is still the script app, so `lua/main.lua` and its data directory
+resolve to the script package.
 
-Work:
+Implemented locally:
 
-- **Firmware** (`app-module`): extend the binary-name validation/parse to a
-  `binary.path` (or allow `/` and `..` with normalization) and make the loader
-  resolve it relative to the app install dir; reject paths that escape
-  `/sdcard/tactility/app`.
-- **Packaging** (`make_lua_app.py`): stop adding the runner; write the shared
-  path for the target platform; keep `requires.api` so an old runtime is
-  detected before launch.
-- **Runtime**: no change. The runtime package already installs the runner and
-  the module.
-- **Versioning**: the script package depends on the installed runtime's API
-  version. Show a clear error when the runtime is missing or too old.
+- **Firmware** (`app-module`): `binary_package` field in `AppManifest` and
+  `app.N.binary.package` parsing in v3 manifests; shared binary resolution in
+  `manifest_set`; an app-id → install-directory registry filled at install and
+  on the boot scan; `app_paths_get_install_directory()` lookup.
+- **Packaging** (`make_lua_app.py`): `--shared-runner` omits `bin/` and writes
+  `app.0.binary.package=tactility.luaruntime`; `--runner-package` overrides the
+  id. Default packaging still embeds the runner.
+- **Runtime**: no change. The runtime package already installs the runner.
+- **Versioning**: `lua.runtime.api` is unchanged, so an old runtime is still
+  detected before launch; a missing runtime package makes the launch fail with
+  the existing "failed to start" error and works again after reinstalling.
 
-Pros: small change, no new process/task model, script packages shrink to a few
-hundred kB. Cons: still loads the runner ELF per app launch; peak RAM is the same.
+Runner versioning: `lua.runtime.api` guards the interpreter module, not the
+runner's luavgl bindings. A shared package therefore assumes a runtime package
+whose `lua_runner` is at least as new as the script; rebuilding and installing
+both in the same step (as the simulator/device flow does) keeps them in sync. A
+future `requires.runner` field would make that explicit.
+
+Firmware files changed (for the PR):
+
+- `Modules/app-module/include/app/package_manifest.h`
+- `Modules/app-module/source/package_manifest_parsing_v3.cpp`
+- `Modules/app-module/private/app/private/manifest_set.h`
+- `Modules/app-module/private/app/private/install_paths.h`
+- `Modules/app-module/source/install.cpp`
+- `Modules/app-module/source/manager.cpp`
+- `Modules/app-module/source/paths.cpp`
+
+Pros: no new process/task model, script packages shrink from ~2.5 MB to a few
+hundred kB (the Weather package no longer carries the 164 kB runner), one runner
+for all scripts. Cons: still loads the runner ELF per app launch; peak RAM is the
+same. A shared app needs the runtime package installed; the install is not
+recorded as a dependency yet.
 
 ### 2. Resident runner service module + thin app (best memory model)
 
@@ -123,23 +144,35 @@ Option 2 (resident module) needs a module loaded after LVGL, which is a firmware
 change; park it until we decide that a resident interpreter is worth the
 framework work.
 
-## Test plan
+## Test results
 
-Simulator:
-
-1. Install the runtime package.
-2. Install a script package **without** `bin/` and with the shared path.
-3. Start it from the launcher and from the development shell.
-4. Verify images (`.bin` via PSRAM), HTTP GET, settings, close/reopen.
-5. Remove/rename the runtime package and verify a clear "runtime missing" error.
+Simulator (Linux): shared package installed without `bin/`; launch from the
+launcher and the development shell; `.bin` images, HTTP and settings work.
+Settings stay isolated per script app (Tokyo persisted across launches). Launcher
+icon resolves to the script app. Reboot and two installed shared apps work.
+Removing the runtime makes the launch fail cleanly, and reinstalling it plus a
+reboot restores the launch.
 
 Devices:
 
-1. T-Deck and Tab5: package size before/after, `free` before/after launch.
-2. Install a runtime update only; an existing script package must keep running
-   (ABI compatibility check).
-3. Reboot, start the script, close it, start it again (runner unload/reload).
-4. Run the device suite and the Weather example.
+- **T-Deck** (s3, local firmware): shared Weather launches from a clean boot and
+  renders the `.bin` UI. Package: 2.3 MB with the new four-set image assets,
+  819 kB before the theme/asset variants.
+- **Tab5** (p4, local firmware): shared Weather launches through the runtime's
+  runner; heap 133 kB free after launch.
+- **PaperS3**: e-paper layout and images verified with the embedded-runner
+  package (its firmware predates the shared-binary change), in the mono/light
+  appearance. The Now, Forecast and Settings views fit; chips replace the
+  dropdowns; mono silhouettes and the chart are legible.
 
-Firmware change is required only for Option 1's manifest/loader path. Everything
-else stays in the LuaRuntime package.
+A runtime package can only be replaced while its module is unused. Installing it
+while a Lua app is open fails with `the installed tactility.luaruntime can't be
+replaced: resource busy`, so update the runtime from a clean boot before starting
+a Lua app (or reboot afterwards).
+
+Known limitation: a 32 kB app stack must fit in internal RAM. Starting a Lua app
+*through the development shell* adds a `development-session` app, and on a
+fragmented T-Deck heap the launch can fail with `Failed to allocate app` even
+though ~110 kB is free; starting from the launcher (or with a smaller stack)
+works. This is the existing app-scheduler behaviour, not the shared runner, but
+it makes the dev-shell launch a poor memory test on the T-Deck.

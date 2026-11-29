@@ -574,9 +574,16 @@ lvgl.theme_color_secondary()
 lvgl.theme_color_error()
 lvgl.theme_spacing()                        -- 0 (compact) to 100 (regular)
 lvgl.theme_size()                           -- control size/radius scale
-lvgl.theme_mono()
+lvgl.theme_mono()                           -- the mono style or a mono display
+lvgl.theme_dark()                           -- light/dark mode, for artwork
 lvgl.hardware_keyboard_available()          -- a started hardware keyboard counts
 ```
+
+The mono theme paints with ink and its primary/secondary colours are black in
+both modes, so use them as accents only on the regular theme. Labels that don't
+set a colour inherit the theme's on-surface colour and stay readable on a dark
+mono background; `theme_dark()` selects black or white artwork for the same
+reason.
 
 `hardware_keyboard_available()` uses the same check as the firmware's
 on-screen keyboard: a keypad, encoder or trackball registers as a keyboard
