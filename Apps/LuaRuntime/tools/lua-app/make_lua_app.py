@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Build a Tactility .app package that runs a Lua script as a real launcher app.
 
-The package carries the already-built lua_runner ELF (from the LuaRuntime
-package) plus the user's script at lua/main.lua. Nothing is compiled here, so a
-script can be packaged and installed without an ESP-IDF build.
+The package carries the user's script at lua/main.lua and declares it as the
+app binary. The firmware's `.lua` extension association starts the LuaRuntime
+package's runner with that file, so the script package carries no runner and no
+platform binaries. Nothing is compiled here.
 
 The runtime package (`Apps/LuaRuntime`) must already be installed on the device:
-its module provides the Lua interpreter that lua_runner resolves at load time.
+it registers the `.lua` handler and provides the interpreter module.
 
 Examples:
     py make_lua_app.py --script demo.lua
@@ -30,11 +31,6 @@ from pathlib import Path
 RUNTIME_DIR = Path(__file__).resolve().parents[2]  # Apps/LuaRuntime
 REPO_ROOT = RUNTIME_DIR.parents[1]
 
-
-def default_runner(platform: str) -> Path:
-    """The built runner for a platform: .elf on ESP, .so on POSIX."""
-    suffix = "so" if platform.startswith("linux") else "elf"
-    return RUNTIME_DIR / "build" / "package-intermediate" / "bin" / platform / f"lua_runner.{suffix}"
 
 DEFAULT_SDK = "0.8.0-dev"
 DEFAULT_PLATFORM = "esp32p4"
@@ -154,17 +150,6 @@ def main():
         help="one-line description for app catalogs (max 32 characters, default: 'Lua app: <name>')",
     )
     parser.add_argument("--platform", action="append", help=f"target platform, repeatable (default {DEFAULT_PLATFORM})")
-    parser.add_argument("--runner", help="lua_runner binary to ship (default: the built LuaRuntime runner for each platform)")
-    parser.add_argument(
-        "--shared-runner",
-        action="store_true",
-        help="do not ship the runner; use the one installed by the LuaRuntime package",
-    )
-    parser.add_argument(
-        "--runner-package",
-        default="tactility.luaruntime",
-        help="package id that provides the shared runner (default: tactility.luaruntime)",
-    )
     parser.add_argument("--icon", help="colour icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--mono-icon", help="monochrome icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--assets", help="directory copied to the package's assets/ folder")
@@ -220,17 +205,6 @@ def main():
     output = Path(args.output).expanduser() if args.output else Path(f"{app_id}.app")
     sdk = read_sdk_version()
 
-    runners = {}
-    if not args.shared_runner:
-        for platform in platforms:
-            runner = Path(args.runner).expanduser() if args.runner else default_runner(platform)
-            if not runner.is_file():
-                fail(
-                    f"{runner}: no lua_runner for {platform}. "
-                    "Build LuaRuntime first (tt app build --path Apps/LuaRuntime) or pass --runner."
-                )
-            runners[platform] = runner
-
     icon = Path(args.icon).expanduser() if args.icon else None
     mono_icon = Path(args.mono_icon).expanduser() if args.mono_icon else None
     if icon is None and script_directory is not None:
@@ -277,10 +251,10 @@ def main():
         f"name={name}",
         f"description.short={short_description}",
         f"description={description}",
+        "dependency=tactility.luaruntime",
         f"app.0.id={app_id}",
         f"app.0.name={name}",
-        "app.0.binary=lua_runner",
-        *(["app.0.binary.package=" + args.runner_package] if args.shared_runner else []),
+        "app.0.binary=lua/main.lua",
         # Module loading nests the Lua parser inside require(), and the scheduler's
         # default stack is too small for that on ESP targets. ESP-IDF counts bytes.
         "app.0.stack.depth=32768",
@@ -303,10 +277,6 @@ def main():
 
         for relative, path in lua_entries:
             add_bytes(f"lua/{relative}", path.read_bytes(), mtime=path.stat().st_mtime)
-
-        for platform, runner in runners.items():
-            binary = runner.read_bytes()
-            add_bytes(f"bin/{platform}/{runner.name}", binary, mode=0o755)
 
         if assets is not None:
             for path in sorted(assets.rglob("*")):

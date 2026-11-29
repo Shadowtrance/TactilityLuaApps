@@ -29,10 +29,10 @@ there is no card). The folder is created on demand by **New** or **Save Copy**.
 Open the **Lua** app to list them. Selecting one opens the built-in editor
 (the companion is a C app, not a Lua script), with **Save**, **Run**,
 **Export** and **Back**. **New** asks for a name and opens a fresh script in
-the editor. **Export** asks for an app name, packages the script with the icons
-from this package, and installs it on the device — the new app appears in the
-launcher immediately. The package names the LuaRuntime package as its runner
-provider instead of copying the runner. Both views keep the toolbar for the
+the editor. **Export** asks for an app name, packages the script and icons from
+this package, and installs it on the device — the new app appears in the
+launcher immediately. The package uses the Lua runner from the installed
+runtime through the `.lua` extension association. Both views keep the toolbar for the
 title and a vertical-dots overflow menu: the browser's **Folder** and **New**,
 and the editor's **Save**, **Run**, **Export** and **Back**, live in that menu.
 The editor's status line shows the file name and a `Ln X, Col Y` readout that
@@ -87,11 +87,11 @@ py Apps\LuaRuntime\tools\lua-app\make_lua_app.py --script my_app.lua --name "My 
 tt app install tactility.lua.my-app.app --host 192.168.0.245
 ```
 
-The package carries the already-built `lua_runner` ELF plus `lua/main.lua` and a
-normal package manifest, so it gets a launcher tile without a firmware change.
-When the runner has no script argument it treats itself as a packaged app,
-resolves its own install directory and runs `lua/main.lua` from there. The chunk
-receives the install directory as `...`, so assets resolve from the package.
+The package carries `lua/main.lua`, the icons and the assets. Its manifest names
+`lua/main.lua` as the app binary and depends on `tactility.luaruntime`; the
+firmware finds the runner through the `.lua` extension association and passes
+the file to it. The app keeps its own install directory and app data, so the
+chunk receives that directory as `...` and assets resolve from the package.
 Pass `--assets <dir>` to copy files into `assets/`; image `src` values may use the
 resulting absolute path, which the bindings prefix with LVGL's `A:` drive. PNG
 files decode through the firmware's lodepng decoder; SVG icons do not decode on
@@ -107,10 +107,8 @@ The same package can be created without a PC: **Export** in the editor asks for
 an app name and builds/installs the tar on the device.
 
 The Lua Runtime package must be installed: its module supplies the interpreter.
-The published apps and the on-device export use that package's runner
-(`--shared-runner`), so the runner only has to be updated once with the runtime;
-default packaging still embeds a copy for a self-contained package. The script
-itself does not need rebuilding when the runner changes.
+When the runner changes, update the LuaRuntime package; script packages don't
+carry a copy and don't need rebuilding.
 
 ## Multi-file scripts
 
@@ -154,10 +152,10 @@ its file, the file survives reinstalling or updating the app, and the same key i
 two apps cannot collide. The value is the id from the app's manifest, so Weather
 stores under `tactility.lua.weather`.
 
-The runner and the runtime must agree on Lua's number layout: a script package
-embeds its own runner, and the Lua C API passes `lua_Integer` values by width.
-0.1.24 moved integers to 64-bit (floats stay 32-bit), so a package built against
-an earlier runtime aborts inside the runtime module when its script is
+The runner and the runtime must agree on Lua's number layout: the runner comes
+from the LuaRuntime package, and the Lua C API passes `lua_Integer` values by
+width. 0.1.24 moved integers to 64-bit (floats stay 32-bit), so a runner built
+against an earlier runtime aborts inside the runtime module when its script is
 evaluated. Repackage it with 0.1.24; the script and assets do not change. Hello
 0.1.2 is rebuilt for it.
 

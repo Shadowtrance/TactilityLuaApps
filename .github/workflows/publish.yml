@@ -79,14 +79,11 @@ jobs:
           if [[ -f Apps/LuaRuntime/build/package-intermediate/bin/linux-x86_64/lua_runner.so ]]; then
             platforms+=(--platform linux-x86_64)
           fi
-          # Published apps use the runner installed by the LuaRuntime package
-          # instead of carrying a copy in every .app.
           for script in Scripts/*.lua; do
             name="$(basename "$script" .lua)"
             python3 Apps/LuaRuntime/tools/lua-app/make_lua_app.py \
               --script "$script" \
               "${platforms[@]}" \
-              --shared-runner \
               --output "scripts_out/$name.app"
           done
           for directory in Scripts/*/; do
@@ -95,7 +92,6 @@ jobs:
             python3 Apps/LuaRuntime/tools/lua-app/make_lua_app.py \
               --directory "$directory" \
               "${platforms[@]}" \
-              --shared-runner \
               --output "scripts_out/$name.app"
           done
       - name: Upload script packages

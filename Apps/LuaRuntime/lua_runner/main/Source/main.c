@@ -237,6 +237,17 @@ static void create_widgets(lv_obj_t* parent, void* user_data) {
  * directory. While an app starts, its own instance is the topmost one, which is
  * how we learn which manifest to ask about.
  */
+#define LUA_RUNNER_APP_ID "lua.runner"
+
+/** The companion and the Files app start lua.runner directly; a packaged app does not. */
+static bool is_runner_direct_start(void) {
+    AppId app_id;
+    if (app_manager_get_topmost_app_id(app_id, sizeof(app_id)) != ERROR_NONE) {
+        return true;
+    }
+    return strcmp(app_id, LUA_RUNNER_APP_ID) == 0;
+}
+
 static bool resolve_packaged_app(
     char* out_path,
     size_t path_size,
@@ -284,7 +295,7 @@ int main(int argc, char* argv[]) {
     bool packaged = false;
     int required_api = LUA_RUNTIME_API_VERSION;
 
-    if (path == NULL) {
+    if (!is_runner_direct_start()) {
         packaged = resolve_packaged_app(
             packaged_path,
             sizeof(packaged_path),
@@ -294,7 +305,9 @@ int main(int argc, char* argv[]) {
             sizeof(script_arg)
         );
         if (packaged) {
-            path = packaged_path;
+            if (path == NULL) {
+                path = packaged_path;
+            }
             required_api = read_required_api(script_arg);
         }
     }

@@ -766,10 +766,10 @@ static void export_app_job(void* argument) {
         "version.code=1\n"
         "name=%s\n"
         "description=Created on the device from %s\n"
+        "dependency=" PACKAGE_ID "\n"
         "app.0.id=%s\n"
         "app.0.name=%s\n"
-        "app.0.binary=lua_runner\n"
-        "app.0.binary.package=" PACKAGE_ID "\n"
+        "app.0.binary=lua/main.lua\n"
         "lua.runtime.api=%d\n"
         "requires.ram=1M\n",
         sdk,
