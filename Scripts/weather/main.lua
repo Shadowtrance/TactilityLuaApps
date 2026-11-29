@@ -1,10 +1,11 @@
--- @version 0.2.0
--- @code 2
+-- @version 0.3.0
+-- @code 3
 --
 -- Weather with a paged, icon-led layout: a big "now" page, a forecast page with
 -- a temperature chart, and the settings view behind the toolbar gear. The icons
--- are PNG assets bundled with the package, so they are not limited to the shared
--- icon font. The location comes from the built-in place search and is saved.
+-- are LVGL `.bin` images (generated from the source PNGs) bundled with the
+-- package, so they are not limited to the shared icon font and don't need a
+-- decode on every frame. The location comes from the place search and is saved.
 
 local weather = require("lib.weather")
 

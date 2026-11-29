@@ -458,10 +458,11 @@ static void queue_dialog(struct Context* context, enum DialogKind kind, const ch
 }
 
 /*
- * On-device export: a packaged Lua app is a tar with a manifest, icons, the
- * script at lua/main.lua and the runner ELF from this runtime package. Writing
- * the tar here keeps the feature free of firmware changes; the firmware's
- * app_install() does the extraction and registration.
+ * On-device export: a packaged Lua app is a tar with a manifest, icons and the
+ * script at lua/main.lua. The runner is not copied: the manifest names the
+ * installed LuaRuntime package, whose bin/<platform>/lua_runner is loaded
+ * instead. Writing the tar here keeps the feature free of firmware changes; the
+ * firmware's app_install() does the extraction and registration.
  */
 
 #define TAR_BLOCK_SIZE 512
@@ -558,8 +559,8 @@ static bool tar_finish(FILE* archive) {
     return fwrite(zeros, 1, sizeof(zeros), archive) == sizeof(zeros);
 }
 
-/** Finds the runner ELF installed inside this package, and its platform folder. */
-static bool find_runner(char* out_runner, size_t runner_size, char* out_platform, size_t platform_size) {
+/** Finds the platform folder of the runner installed inside this package. */
+static bool find_runner_platform(char* out_platform, size_t platform_size) {
     static char install_dir[FILE_MAX_PATH_STRING_LENGTH];
     if (app_paths_get_install_directory(PACKAGE_ID, install_dir, sizeof(install_dir)) != ERROR_NONE) {
         return false;
@@ -576,6 +577,7 @@ static bool find_runner(char* out_runner, size_t runner_size, char* out_platform
         return false;
     }
 
+    static char candidate[FILE_MAX_PATH_STRING_LENGTH];
     bool found = false;
     struct dirent* entry;
     while ((entry = readdir(directory)) != NULL) {
@@ -584,17 +586,17 @@ static bool find_runner(char* out_runner, size_t runner_size, char* out_platform
         }
 
         const int written = snprintf(
-            out_runner,
-            runner_size,
+            candidate,
+            sizeof(candidate),
             "%s/%s/lua_runner.elf",
             bin_dir,
             entry->d_name
         );
-        if (written <= 0 || (size_t)written >= runner_size) {
+        if (written <= 0 || (size_t)written >= sizeof(candidate)) {
             continue;
         }
 
-        if (access(out_runner, F_OK) == 0) {
+        if (access(candidate, F_OK) == 0) {
             snprintf(out_platform, platform_size, "%s", entry->d_name);
             found = true;
             break;
@@ -701,10 +703,9 @@ static void export_app_job(void* argument) {
 
     char message[128] = "Export failed";
 
-    static char runner[FILE_MAX_PATH_STRING_LENGTH];
     static char platform[32];
-    if (!find_runner(runner, sizeof(runner), platform, sizeof(platform))) {
-        snprintf(message, sizeof(message), "Export failed: runner not found");
+    if (!find_runner_platform(platform, sizeof(platform))) {
+        snprintf(message, sizeof(message), "Export failed: runtime not found");
         goto finish;
     }
 
@@ -779,6 +780,7 @@ static void export_app_job(void* argument) {
         "app.0.id=%s\n"
         "app.0.name=%s\n"
         "app.0.binary=lua_runner\n"
+        "app.0.binary.package=" PACKAGE_ID "\n"
         "lua.runtime.api=%d\n"
         "requires.ram=1M\n",
         sdk,
@@ -797,15 +799,11 @@ static void export_app_job(void* argument) {
         goto finish;
     }
 
-    static char runner_entry[128];
-    snprintf(runner_entry, sizeof(runner_entry), "bin/%s/lua_runner.elf", platform);
-
     const bool written =
         tar_add_text(archive, "manifest.properties", manifest) &&
         tar_add_file(archive, "icon.svg", icon, 0644) &&
         tar_add_file(archive, "icon_mono.svg", mono_icon, 0644) &&
         tar_add_file(archive, "lua/main.lua", job->script_path, 0644) &&
-        tar_add_file(archive, runner_entry, runner, 0755) &&
         tar_finish(archive);
 
     fclose(archive);

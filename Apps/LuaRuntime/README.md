@@ -29,9 +29,10 @@ there is no card). The folder is created on demand by **New** or **Save Copy**.
 Open the **Lua** app to list them. Selecting one opens the built-in editor
 (the companion is a C app, not a Lua script), with **Save**, **Run**,
 **Export** and **Back**. **New** asks for a name and opens a fresh script in
-the editor. **Export** asks for an app name, packages the script with the
-runner and icons from this package, and installs it on the device — the new
-app appears in the launcher immediately. Both views keep the toolbar for the
+the editor. **Export** asks for an app name, packages the script with the icons
+from this package, and installs it on the device — the new app appears in the
+launcher immediately. The package names the LuaRuntime package as its runner
+provider instead of copying the runner. Both views keep the toolbar for the
 title and a vertical-dots overflow menu: the browser's **Folder** and **New**,
 and the editor's **Save**, **Run**, **Export** and **Back**, live in that menu.
 The editor's status line shows the file name and a `Ln X, Col Y` readout that
@@ -106,8 +107,10 @@ The same package can be created without a PC: **Export** in the editor asks for
 an app name and builds/installs the tar on the device.
 
 The Lua Runtime package must be installed: its module supplies the interpreter.
-When the runner changes, re-run the packaging tool to refresh the copy inside
-each script package (the script itself does not need rebuilding).
+The published apps and the on-device export use that package's runner
+(`--shared-runner`), so the runner only has to be updated once with the runtime;
+default packaging still embeds a copy for a self-contained package. The script
+itself does not need rebuilding when the runner changes.
 
 ## Multi-file scripts
 
