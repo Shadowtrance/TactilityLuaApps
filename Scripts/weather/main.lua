@@ -108,11 +108,19 @@ end
 -- The mono theme paints with ink and its primary/secondary are black in both
 -- modes, so they are only usable as accents on the regular theme. Returning nil
 -- leaves the label with the theme's own on-surface colour.
+local mono_ink = dark and 0xFFFFFF or 0x000000
+
 local function accent(is_primary)
     if lvgl.theme_mono() then
         return nil
     end
     return is_primary and lvgl.theme_color_primary() or lvgl.theme_color_secondary()
+end
+
+-- For :set() calls that must replace a previous colour (e.g. an error message
+-- followed by a success), where leaving the key out would keep the old colour.
+local function accent_or_ink(is_primary)
+    return accent(is_primary) or mono_ink
 end
 
 local function icon_source(base, size)
@@ -504,7 +512,7 @@ local chart = lvgl.Chart(chart_card, {
     scrollbar_mode = lvgl.SCROLLBAR.OFF,
 })
 -- Monochrome has no accent colour that works on both modes, so draw with ink.
-local chart_color = lvgl.theme_mono() and (dark and 0xFFFFFF or 0x000000) or lvgl.theme_color_primary()
+local chart_color = lvgl.theme_mono() and mono_ink or lvgl.theme_color_primary()
 local chart_series = chart:add_series(chart_color)
 
 local day_rows = {}
@@ -761,7 +769,7 @@ local function weekday(iso_date)
 end
 
 local function set_updated(text, color)
-    updated_label:set{ text = text, text_color = color or accent(false) }
+    updated_label:set{ text = text, text_color = color or accent_or_ink(false) }
 end
 
 local function set_chart(data)
@@ -996,7 +1004,7 @@ search_button:on(lvgl.EVENT.CLICKED, function()
         name_field:set{ text = custom_name }
         latitude_field:set{ text = string.format("%.4f", custom_latitude) }
         longitude_field:set{ text = string.format("%.4f", custom_longitude) }
-        settings_status:set{ text = "Found " .. custom_name, text_color = accent(true) }
+        settings_status:set{ text = "Found " .. custom_name, text_color = accent_or_ink(true) }
     end)
 end)
 
