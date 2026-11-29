@@ -559,52 +559,41 @@ static bool tar_finish(FILE* archive) {
     return fwrite(zeros, 1, sizeof(zeros), archive) == sizeof(zeros);
 }
 
-/** Finds the platform folder of the runner installed inside this package. */
-static bool find_runner_platform(char* out_platform, size_t platform_size) {
-    static char install_dir[FILE_MAX_PATH_STRING_LENGTH];
-    if (app_paths_get_install_directory(PACKAGE_ID, install_dir, sizeof(install_dir)) != ERROR_NONE) {
+/**
+ * The platform folder of this device, taken from the binary that is running:
+ * its manifest location is <install>/bin/<platform>/lua.elf. Scanning the bin
+ * folder instead is ambiguous because a package may hold several platforms.
+ */
+static bool find_device_platform(char* out_platform, size_t platform_size) {
+    struct AppManifest manifest;
+    if (
+        app_manager_find_manifest(PACKAGE_ID, &manifest) != ERROR_NONE ||
+        manifest.location.type != APP_LOCATION_PATH ||
+        manifest.location.location == NULL
+    ) {
         return false;
     }
 
-    static char bin_dir[FILE_MAX_PATH_STRING_LENGTH];
-    const int bin_length = snprintf(bin_dir, sizeof(bin_dir), "%s/bin", install_dir);
-    if (bin_length <= 0 || (size_t)bin_length >= sizeof(bin_dir)) {
+    const char* binary = (const char*)manifest.location.location;
+    const char* file_slash = strrchr(binary, '/');
+    if (file_slash == NULL || file_slash == binary) {
         return false;
     }
 
-    DIR* directory = opendir(bin_dir);
-    if (directory == NULL) {
+    const size_t directory_length = (size_t)(file_slash - binary);
+    size_t start = directory_length;
+    while (start > 0 && binary[start - 1] != '/') {
+        start--;
+    }
+
+    const size_t length = directory_length - start;
+    if (length == 0 || length >= platform_size) {
         return false;
     }
 
-    static char candidate[FILE_MAX_PATH_STRING_LENGTH];
-    bool found = false;
-    struct dirent* entry;
-    while ((entry = readdir(directory)) != NULL) {
-        if (entry->d_name[0] == '.') {
-            continue;
-        }
-
-        const int written = snprintf(
-            candidate,
-            sizeof(candidate),
-            "%s/%s/lua_runner.elf",
-            bin_dir,
-            entry->d_name
-        );
-        if (written <= 0 || (size_t)written >= sizeof(candidate)) {
-            continue;
-        }
-
-        if (access(candidate, F_OK) == 0) {
-            snprintf(out_platform, platform_size, "%s", entry->d_name);
-            found = true;
-            break;
-        }
-    }
-
-    closedir(directory);
-    return found;
+    memcpy(out_platform, binary + start, length);
+    out_platform[length] = '\0';
+    return true;
 }
 
 /** Reads a key from the installed package's manifest.properties. */
@@ -704,8 +693,8 @@ static void export_app_job(void* argument) {
     char message[128] = "Export failed";
 
     static char platform[32];
-    if (!find_runner_platform(platform, sizeof(platform))) {
-        snprintf(message, sizeof(message), "Export failed: runtime not found");
+    if (!find_device_platform(platform, sizeof(platform))) {
+        snprintf(message, sizeof(message), "Export failed: platform not found");
         goto finish;
     }
 
