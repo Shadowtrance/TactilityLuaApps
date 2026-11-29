@@ -87,8 +87,36 @@ local function bin_source(relative)
     return data
 end
 
+-- The appearance settings mix a mode (light/dark) with a style (regular/mono),
+-- so all four combinations must look right:
+--   regular + dark   the colour art
+--   regular + light  the colour art, darkened so it doesn't vanish on white
+--   mono + light     black silhouettes
+--   mono + dark      white silhouettes
+local dark = lvgl.theme_dark()
+local asset_set = ""
+if lvgl.theme_mono() then
+    asset_set = dark and "mono-white/" or "mono/"
+elseif not dark then
+    asset_set = "light/"
+end
+
+local function themed(relative)
+    return asset_set .. relative
+end
+
+-- The mono theme paints with ink and its primary/secondary are black in both
+-- modes, so they are only usable as accents on the regular theme. Returning nil
+-- leaves the label with the theme's own on-surface colour.
+local function accent(is_primary)
+    if lvgl.theme_mono() then
+        return nil
+    end
+    return is_primary and lvgl.theme_color_primary() or lvgl.theme_color_secondary()
+end
+
 local function icon_source(base, size)
-    return bin_source("weather/" .. base .. "-" .. size .. ".bin")
+    return bin_source(themed("weather/" .. base .. "-" .. size .. ".bin"))
 end
 
 -- Temperatures are drawn with digit images instead of a scaled label: LVGL's
@@ -97,7 +125,7 @@ end
 local temp_font_size = wide and 64 or 40
 
 local function digit_source(name)
-    return bin_source("temp/" .. name .. "-" .. temp_font_size .. ".bin")
+    return bin_source(themed("temp/" .. name .. "-" .. temp_font_size .. ".bin"))
 end
 
 local function weather_icon(code, is_day)
@@ -274,7 +302,7 @@ spinner:add_flag(lvgl.FLAG.HIDDEN)
 local updated_label = lvgl.Label(update_row, {
     text = "",
     text_font = "small",
-    text_color = lvgl.theme_color_secondary(),
+    text_color = accent(false),
     max_width = wide and 360 or 150,
     long_mode = lvgl.LONG.DOTS,
     text_align = lvgl.TEXT_ALIGN.RIGHT,
@@ -364,7 +392,7 @@ local condition_label = lvgl.Label(condition_row, {
 local feels_label = lvgl.Label(condition_row, {
     text = "",
     text_font = "small",
-    text_color = lvgl.theme_color_secondary(),
+    text_color = accent(false),
     long_mode = lvgl.LONG.DOTS,
 })
 
@@ -411,7 +439,7 @@ local function make_metric_row(parent, icon, caption)
     local value = lvgl.Label(row, {
         text = "--",
         text_font = wide and "default" or "small",
-        text_color = lvgl.theme_color_primary(),
+        text_color = accent(true),
     })
     return { value = value }
 end
@@ -429,7 +457,7 @@ local precipitation_metric = make_metric_row(
 local forecast_title = lvgl.Label(forecast_tile, {
     text = forecast_days .. "-day forecast",
     text_font = "small",
-    text_color = lvgl.theme_color_secondary(),
+    text_color = accent(false),
 })
 
 local chart_card = lvgl.Card(forecast_tile, {
@@ -455,13 +483,13 @@ local chart_header = lvgl.Object(chart_card, {
 local chart_title = lvgl.Label(chart_header, {
     text = "Temperature, next " .. chart_points .. " hours",
     text_font = "small",
-    text_color = lvgl.theme_color_secondary(),
+    text_color = accent(false),
 })
 
 local chart_range = lvgl.Label(chart_header, {
     text = "",
     text_font = "small",
-    text_color = lvgl.theme_color_primary(),
+    text_color = accent(true),
 })
 
 local chart = lvgl.Chart(chart_card, {
@@ -475,7 +503,9 @@ local chart = lvgl.Chart(chart_card, {
     border_width = 0,
     scrollbar_mode = lvgl.SCROLLBAR.OFF,
 })
-local chart_series = chart:add_series(lvgl.theme_color_primary())
+-- Monochrome has no accent colour that works on both modes, so draw with ink.
+local chart_color = lvgl.theme_mono() and (dark and 0xFFFFFF or 0x000000) or lvgl.theme_color_primary()
+local chart_series = chart:add_series(chart_color)
 
 local day_rows = {}
 for index = 1, forecast_days do
@@ -489,7 +519,7 @@ for index = 1, forecast_days do
         pad_column = gap,
         scrollbar_mode = lvgl.SCROLLBAR.OFF,
     })
-    local day = lvgl.Label(row, { text = "", text_font = "small", w = wide and 100 or 44 })
+    local day = lvgl.Label(row, { text = "", text_font = "small" })
     local icon = lvgl.Image(row, { w = forecast_icon_size, h = forecast_icon_size })
     local condition = lvgl.Label(row, {
         text = "",
@@ -513,8 +543,8 @@ for index = 1, forecast_days do
         align = lvgl.ALIGN.RIGHT_MID,
     })
     temperatures:add_flag(lvgl.FLAG.IGNORE_LAYOUT)
-    local high = lvgl.Label(temperatures, { text = "", text_font = "small", text_color = lvgl.theme_color_primary() })
-    local low = lvgl.Label(temperatures, { text = "", text_font = "small", text_color = lvgl.theme_color_secondary() })
+    local high = lvgl.Label(temperatures, { text = "", text_font = "small", text_color = accent(true) })
+    local low = lvgl.Label(temperatures, { text = "", text_font = "small", text_color = accent(false) })
     day_rows[index] = { card = row, day = day, icon = icon, condition = condition, high = high, low = low }
 end
 
@@ -531,10 +561,10 @@ local settings_card = lvgl.Card(settings_view, {
 local location_title = lvgl.Label(settings_card, {
     text = "Location",
     text_font = "small",
-    text_color = lvgl.theme_color_primary(),
+    text_color = accent(true),
 })
 
-local field_label_width = wide and 150 or 82
+local field_label_width = wide and 170 or 150
 
 local search_row = lvgl.Object(settings_card, {
     bg_opa = lvgl.OPA.TRANSP,
@@ -596,44 +626,59 @@ local longitude_field = make_field_row("Longitude", string.format("%.4f", custom
 local display_title = lvgl.Label(settings_card, {
     text = "Units and refresh",
     text_font = "small",
-    text_color = lvgl.theme_color_primary(),
+    text_color = accent(true),
 })
 
-local units_row = lvgl.Object(settings_card, {
-    bg_opa = lvgl.OPA.TRANSP,
-    border_width = 0,
-    min_height = 0,
-    pad_all = 0,
-    w = lvgl.PCT(100),
-    h = lvgl.SIZE_CONTENT,
-    flex_flow = lvgl.FLEX_FLOW.ROW,
-    flex_align = { main = lvgl.FLEX_ALIGN.START, cross = lvgl.FLEX_ALIGN.CENTER },
-    pad_column = gap,
-})
-lvgl.Label(units_row, { text = "Units", text_font = "small", w = field_label_width })
-local units_dropdown = lvgl.Dropdown(units_row, {
-    options = { "Celsius", "Fahrenheit" },
-    flex_grow = 1,
-})
-units_dropdown:set{ value = unit == "F" and 2 or 1 }
+-- Chips instead of dropdowns: they are compact, fold well, and read better on
+-- e-paper/monochrome screens.
+local function make_chip_group(parent, caption, options)
+    local block = lvgl.Object(parent, {
+        bg_opa = lvgl.OPA.TRANSP,
+        border_width = 0,
+        min_height = 0,
+        pad_all = 0,
+        w = lvgl.PCT(100),
+        h = lvgl.SIZE_CONTENT,
+        flex_flow = lvgl.FLEX_FLOW.COLUMN,
+        pad_row = 4,
+    })
+    lvgl.Label(block, { text = caption, text_font = "small" })
+    local row = lvgl.Object(block, {
+        bg_opa = lvgl.OPA.TRANSP,
+        border_width = 0,
+        min_height = 0,
+        pad_all = 0,
+        w = lvgl.PCT(100),
+        h = lvgl.SIZE_CONTENT,
+        flex_flow = lvgl.FLEX_FLOW.ROW_WRAP,
+        flex_align = { main = lvgl.FLEX_ALIGN.START, cross = lvgl.FLEX_ALIGN.CENTER },
+        pad_column = gap,
+        pad_row = 4,
+    })
+    local chips = {}
+    for _, option in ipairs(options) do
+        local chip = lvgl.Chip(row, { text = option.text })
+        chips[#chips + 1] = { chip = chip, value = option.value }
+    end
+    return chips
+end
 
-local interval_row = lvgl.Object(settings_card, {
-    bg_opa = lvgl.OPA.TRANSP,
-    border_width = 0,
-    min_height = 0,
-    pad_all = 0,
-    w = lvgl.PCT(100),
-    h = lvgl.SIZE_CONTENT,
-    flex_flow = lvgl.FLEX_FLOW.ROW,
-    flex_align = { main = lvgl.FLEX_ALIGN.START, cross = lvgl.FLEX_ALIGN.CENTER },
-    pad_column = gap,
+local unit_chips = make_chip_group(settings_card, "Units", {
+    { text = "Celsius", value = "C" },
+    { text = "Fahrenheit", value = "F" },
 })
-lvgl.Label(interval_row, { text = "Refresh every", text_font = "small", w = field_label_width })
-local interval_dropdown = lvgl.Dropdown(interval_row, {
-    options = { "5 minutes", "10 minutes", "30 minutes" },
-    flex_grow = 1,
+
+local interval_chips = make_chip_group(settings_card, "Refresh every", {
+    { text = "5 minutes", value = 5 },
+    { text = "10 minutes", value = 10 },
+    { text = "30 minutes", value = 30 },
 })
-interval_dropdown:set{ value = refresh_minutes == 5 and 1 or (refresh_minutes == 30 and 3 or 2) }
+
+local function update_choice_chips(chips, selected)
+    for _, entry in ipairs(chips) do
+        entry.chip:set_checked(entry.value == selected)
+    end
+end
 
 local apply_row = lvgl.Object(settings_card, {
     bg_opa = lvgl.OPA.TRANSP,
@@ -656,7 +701,7 @@ lvgl.Label(apply_button, { text = "Apply" })
 local settings_status = lvgl.Label(settings_card, {
     text = "",
     text_font = "small",
-    text_color = 0xff6b6b,
+    text_color = lvgl.theme_color_error(),
     w = lvgl.PCT(100),
     long_mode = lvgl.LONG.WRAP,
 })
@@ -716,7 +761,7 @@ local function weekday(iso_date)
 end
 
 local function set_updated(text, color)
-    updated_label:set{ text = text, text_color = color or lvgl.theme_color_secondary() }
+    updated_label:set{ text = text, text_color = color or accent(false) }
 end
 
 local function set_chart(data)
@@ -833,8 +878,8 @@ local function sync_settings_view()
     latitude_field:set{ text = string.format("%.4f", custom_latitude) }
     longitude_field:set{ text = string.format("%.4f", custom_longitude) }
     search_field:set{ text = "" }
-    units_dropdown:set{ value = unit == "F" and 2 or 1 }
-    interval_dropdown:set{ value = refresh_minutes == 5 and 1 or (refresh_minutes == 30 and 3 or 2) }
+    update_choice_chips(unit_chips, unit)
+    update_choice_chips(interval_chips, refresh_minutes)
     settings_status:set{ text = "" }
 end
 
@@ -889,7 +934,7 @@ local function refresh()
 
         spinner:add_flag(lvgl.FLAG.HIDDEN)
         if data == nil then
-            set_updated("Offline: " .. tostring(error), 0xff6b6b)
+            set_updated("Offline: " .. tostring(error), lvgl.theme_color_error())
             return
         end
 
@@ -930,7 +975,7 @@ end
 search_button:on(lvgl.EVENT.CLICKED, function()
     local query = search_field:text()
     if #query < 2 then
-        settings_status:set{ text = "Type at least two characters", text_color = 0xff6b6b }
+        settings_status:set{ text = "Type at least two characters", text_color = lvgl.theme_color_error() }
         return
     end
 
@@ -940,7 +985,7 @@ search_button:on(lvgl.EVENT.CLICKED, function()
     weather.geocode(query, function(result, error)
         search_button:remove_state(lvgl.STATE.DISABLED)
         if result == nil then
-            settings_status:set{ text = tostring(error), text_color = 0xff6b6b }
+            settings_status:set{ text = tostring(error), text_color = lvgl.theme_color_error() }
             return
         end
 
@@ -951,44 +996,47 @@ search_button:on(lvgl.EVENT.CLICKED, function()
         name_field:set{ text = custom_name }
         latitude_field:set{ text = string.format("%.4f", custom_latitude) }
         longitude_field:set{ text = string.format("%.4f", custom_longitude) }
-        settings_status:set{ text = "Found " .. custom_name, text_color = lvgl.theme_color_primary() }
+        settings_status:set{ text = "Found " .. custom_name, text_color = accent(true) }
     end)
 end)
 
-units_dropdown:on(lvgl.EVENT.VALUE_CHANGED, function()
-    local selected_unit = units_dropdown:value() == 2 and "F" or "C"
-    if selected_unit == unit then
-        return
-    end
-    unit = selected_unit
-    tactility.settings.set(SETTINGS_NAMESPACE, "unit", unit)
-    if last_data then
-        render(last_data)
-    end
-end)
+for _, entry in ipairs(unit_chips) do
+    entry.chip:on(lvgl.EVENT.CLICKED, function()
+        if entry.value == unit then
+            return
+        end
+        unit = entry.value
+        tactility.settings.set(SETTINGS_NAMESPACE, "unit", unit)
+        update_choice_chips(unit_chips, unit)
+        if last_data then
+            render(last_data)
+        end
+    end)
+end
 
-interval_dropdown:on(lvgl.EVENT.VALUE_CHANGED, function()
-    local options = { 5, 10, 30 }
-    local minutes = options[interval_dropdown:value()] or 10
-    if minutes == refresh_minutes then
-        return
-    end
-    refresh_minutes = minutes
-    tactility.settings.set(SETTINGS_NAMESPACE, "refresh", tostring(minutes))
-    if __weather_refresh_timer then
-        __weather_refresh_timer:set_period(minutes * 60 * 1000)
-    end
-end)
+for _, entry in ipairs(interval_chips) do
+    entry.chip:on(lvgl.EVENT.CLICKED, function()
+        if entry.value == refresh_minutes then
+            return
+        end
+        refresh_minutes = entry.value
+        tactility.settings.set(SETTINGS_NAMESPACE, "refresh", tostring(refresh_minutes))
+        update_choice_chips(interval_chips, refresh_minutes)
+        if __weather_refresh_timer then
+            __weather_refresh_timer:set_period(refresh_minutes * 60 * 1000)
+        end
+    end)
+end
 
 apply_button:on(lvgl.EVENT.CLICKED, function()
     local latitude = tonumber(latitude_field:text())
     local longitude = tonumber(longitude_field:text())
     if latitude == nil or latitude < -90 or latitude > 90 then
-        settings_status:set{ text = "Latitude must be between -90 and 90", text_color = 0xff6b6b }
+        settings_status:set{ text = "Latitude must be between -90 and 90", text_color = lvgl.theme_color_error() }
         return
     end
     if longitude == nil or longitude < -180 or longitude > 180 then
-        settings_status:set{ text = "Longitude must be between -180 and 180", text_color = 0xff6b6b }
+        settings_status:set{ text = "Longitude must be between -180 and 180", text_color = lvgl.theme_color_error() }
         return
     end
 

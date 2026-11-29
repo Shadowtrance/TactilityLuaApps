@@ -37,7 +37,12 @@ def rgb565(r: int, g: int, b: int) -> int:
     return ((r & 0xF8) << 8) | ((g & 0xFC) << 3) | (b >> 3)
 
 
-def convert(png_path: Path, output_path: Path) -> None:
+def convert(
+    png_path: Path,
+    output_path: Path,
+    mono_value: int | None = None,
+    darken: float | None = None,
+) -> None:
     image = Image.open(png_path).convert("RGBA")
     width, height = image.size
     pixels = image.load()
@@ -49,7 +54,12 @@ def convert(png_path: Path, output_path: Path) -> None:
     for y in range(height):
         for x in range(width):
             r, g, b, a = pixels[x, y]
-            value = rgb565(r, g, b)
+            if mono_value is not None:
+                value = mono_value
+            elif darken is not None:
+                value = rgb565(int(r * darken), int(g * darken), int(b * darken))
+            else:
+                value = rgb565(r, g, b)
             color[index] = value & 0xFF
             color[index + 1] = value >> 8
             index += 2
@@ -75,7 +85,14 @@ def main() -> None:
         size = png_path.stem.rsplit("-", 1)[-1]
         if group in USED_SIZES and size not in USED_SIZES[group]:
             continue
-        convert(png_path, ASSETS / relative.with_suffix(".bin"))
+        relative = relative.with_suffix(".bin")
+        convert(png_path, ASSETS / relative)
+        # The appearance settings mix light/dark with regular/mono. The app asks
+        # for the set that contrasts with the current theme:
+        # light regular: darkened colour art, mono light: black, mono dark: white.
+        convert(png_path, ASSETS / "light" / relative, darken=0.5)
+        convert(png_path, ASSETS / "mono" / relative, 0x0000)
+        convert(png_path, ASSETS / "mono-white" / relative, 0xFFFF)
         converted += 1
     print("wrote", converted, "images to", ASSETS)
 
