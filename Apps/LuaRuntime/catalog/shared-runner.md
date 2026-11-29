@@ -73,11 +73,11 @@ Firmware files changed (for the PR):
 - `Modules/app-module/source/manager.cpp`
 - `Modules/app-module/source/paths.cpp`
 
-Pros: no new process/task model, script packages shrink from ~2.5 MB to a few
-hundred kB (the Weather package no longer carries the 164 kB runner), one runner
-for all scripts. Cons: still loads the runner ELF per app launch; peak RAM is the
-same. A shared app needs the runtime package installed; the install is not
-recorded as a dependency yet.
+Pros: no new process/task model, script packages no longer duplicate the runner
+(the Weather package is 3.1 MB without it and 3.3 MB with it; the four image
+sets dominate either way), one runner for all scripts. Cons: still loads the
+runner ELF per app launch; peak RAM is the same. A shared app needs the runtime
+package installed; the install is not recorded as a dependency yet.
 
 ### 2. Resident runner service module + thin app (best memory model)
 
@@ -156,8 +156,7 @@ reboot restores the launch.
 Devices:
 
 - **T-Deck** (s3, local firmware): shared Weather launches from a clean boot and
-  renders the `.bin` UI. Package: 2.3 MB with the new four-set image assets,
-  819 kB before the theme/asset variants.
+  renders the `.bin` UI. Package: 3.1 MB shared, 3.3 MB with its own runner.
 - **Tab5** (p4, local firmware): shared Weather launches through the runtime's
   runner; heap 133 kB free after launch.
 - **PaperS3**: e-paper layout and images verified with the embedded-runner
