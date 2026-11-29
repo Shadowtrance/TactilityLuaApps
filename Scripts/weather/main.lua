@@ -1,5 +1,5 @@
--- @version 0.3.0
--- @code 3
+-- @version 0.3.1
+-- @code 4
 --
 -- Weather with a paged, icon-led layout: a big "now" page, a forecast page with
 -- a temperature chart, and the settings view behind the toolbar gear. The icons

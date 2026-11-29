@@ -197,8 +197,14 @@ def main():
             fail(f"{script}: a script directory must contain main.lua")
         stem = script_directory.name
         for path in sorted(script_directory.rglob("*")):
-            if path.is_file():
-                lua_entries.append((path.relative_to(script_directory).as_posix(), path))
+            if not path.is_file():
+                continue
+            relative = path.relative_to(script_directory).as_posix()
+            # Package icons live next to manifest.properties; don't copy them into the
+            # script tree as well.
+            if relative in ("icon.svg", "icon_mono.svg"):
+                continue
+            lua_entries.append((relative, path))
 
     name = args.name or titleize(stem)
     app_id = args.id or f"tactility.lua.{slugify(stem)}"
