@@ -251,7 +251,6 @@ def main():
         f"name={name}",
         f"description.short={short_description}",
         f"description={description}",
-        "dependency=tactility.luaruntime",
         f"app.0.id={app_id}",
         f"app.0.name={name}",
         "app.0.binary=lua/main.lua",

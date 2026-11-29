@@ -88,9 +88,8 @@ tt app install tactility.lua.my-app.app --host 192.168.0.245
 ```
 
 The package carries `lua/main.lua`, the icons and the assets. Its manifest names
-`lua/main.lua` as the app binary and depends on `tactility.luaruntime`; the
-firmware finds the runner through the `.lua` extension association and passes
-the file to it. The app keeps its own install directory and app data, so the
+`lua/main.lua` as the app binary; the firmware finds the runner through the
+`.lua` extension association and passes the file to it. The app keeps its own install directory and app data, so the
 chunk receives that directory as `...` and assets resolve from the package.
 Pass `--assets <dir>` to copy files into `assets/`; image `src` values may use the
 resulting absolute path, which the bindings prefix with LVGL's `A:` drive. PNG
