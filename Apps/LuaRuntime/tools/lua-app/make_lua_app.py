@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build a Tactility .app package that runs a Lua script as a real launcher app.
 
-The package carries the user's script at lua/main.lua and declares it as the
-app binary. The firmware's `.lua` extension association starts the LuaRuntime
-package's runner with that file, so the script package carries no runner and no
-platform binaries. Nothing is compiled here.
+The package carries the user's script at lua/main.lua plus the tiny Lua bootstrap
+binary for each target platform under bin/<platform>/. The bootstrap resolves
+lua_app_main() from the installed Lua Runtime module, so the script package has no
+interpreter and no per-app runner: every app ships the same ~16 KB binary.
 
 The runtime package (`Apps/LuaRuntime`) must already be installed on the device:
-it registers the `.lua` handler and provides the interpreter module.
+it provides the interpreter module and registers the `.lua` handler for loose
+scripts.
 
 Examples:
     py make_lua_app.py --script demo.lua
@@ -30,6 +31,7 @@ from pathlib import Path
 
 RUNTIME_DIR = Path(__file__).resolve().parents[2]  # Apps/LuaRuntime
 REPO_ROOT = RUNTIME_DIR.parents[1]
+DEFAULT_RUNTIME_APP = RUNTIME_DIR / "build" / "tactility.luaruntime.app"
 
 
 DEFAULT_SDK = "0.8.0-dev"
@@ -48,7 +50,8 @@ def fail(message):
 
 
 def slugify(text):
-    slug = re.sub(r"[^a-z0-9]+", "-", text.strip().lower()).strip("-")
+    # App ids only allow letters, digits and '.' (firmware AppManifest validation).
+    slug = re.sub(r"[^a-z0-9]+", "", text.strip().lower())
     return slug or "script"
 
 
@@ -79,13 +82,32 @@ def read_runtime_api_version():
     return 1
 
 
+def read_bootstrap(runtime_app, platforms):
+    """Reads bin/<platform>/lua_bootstrap.{so,elf} from the built Lua Runtime package."""
+    if not runtime_app.is_file():
+        fail(f"{runtime_app}: build the Lua Runtime package first (tt app build -p Apps/LuaRuntime)")
+    binaries = {}
+    with tarfile.open(runtime_app, "r") as package:
+        members = {member.name: member for member in package.getmembers()}
+        for platform in platforms:
+            for suffix in ("so", "elf"):
+                name = f"bin/{platform}/lua_bootstrap.{suffix}"
+                member = members.get(name)
+                if member is not None and member.isfile():
+                    binaries[platform] = (name, package.extractfile(member).read())
+                    break
+            else:
+                fail(f"{runtime_app} has no bin/{platform}/lua_bootstrap; build the runtime for that platform")
+    return binaries
+
+
 def validate_id(app_id):
     if not app_id:
         fail("the app id is empty")
     if len(app_id) > 32:
         fail(f"app id {app_id!r} is longer than 32 characters")
-    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]*", app_id):
-        fail(f"app id {app_id!r} must be lowercase letters, digits, '.', or '-'")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.]*", app_id):
+        fail(f"app id {app_id!r} must be lowercase letters, digits, or '.'")
 
 
 def read_script_metadata(script):
@@ -160,6 +182,11 @@ def main():
         help="minimum Lua runtime API (default: LUA_RUNTIME_API_VERSION from the runtime header)",
     )
     parser.add_argument("--output", help="output .app file (default: <id>.app)")
+    parser.add_argument(
+        "--runtime-app",
+        default=str(DEFAULT_RUNTIME_APP),
+        help="built Lua Runtime package that supplies the bootstrap binary (default: %(default)s)",
+    )
     args = parser.parse_args()
 
     if bool(args.script) == bool(args.directory):
@@ -204,6 +231,7 @@ def main():
     platforms = args.platform or [DEFAULT_PLATFORM]
     output = Path(args.output).expanduser() if args.output else Path(f"{app_id}.app")
     sdk = read_sdk_version()
+    bootstrap_binaries = read_bootstrap(Path(args.runtime_app).expanduser(), platforms)
 
     icon = Path(args.icon).expanduser() if args.icon else None
     mono_icon = Path(args.mono_icon).expanduser() if args.mono_icon else None
@@ -253,7 +281,7 @@ def main():
         f"description={description}",
         f"app.0.id={app_id}",
         f"app.0.name={name}",
-        "app.0.binary=lua/main.lua",
+        "app.0.binary=lua_bootstrap",
         # Module loading nests the Lua parser inside require(), and the scheduler's
         # default stack is too small for that on ESP targets. ESP-IDF counts bytes.
         "app.0.stack.depth=32768",
@@ -273,6 +301,13 @@ def main():
         add_bytes("manifest.properties", manifest)
         add_bytes("icon.svg", icon_data)
         add_bytes("icon_mono.svg", mono_icon_data)
+
+        for platform, (name, data) in bootstrap_binaries.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            info.mode = 0o755
+            info.mtime = int(script.stat().st_mtime)
+            package.addfile(info, io.BytesIO(data))
 
         for relative, path in lua_entries:
             add_bytes(f"lua/{relative}", path.read_bytes(), mtime=path.stat().st_mtime)

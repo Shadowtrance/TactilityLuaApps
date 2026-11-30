@@ -6,15 +6,20 @@ The package contains four binaries:
 
 | Binary | Role |
 |---|---|
-| `lua_runtime` | Kernel module: Lua 5.5, the `tactility.*` bindings, and the exported Lua C API. No LVGL references. |
+| `lua_runtime` | Kernel module: Lua 5.5, the `tactility.*` bindings, `luavgl` and the app window. Loaded on demand (`module.0.lazy=true`). |
 | `lua` | Companion "Lua" app: lists loose scripts and starts one in the runner. |
-| `lua_runner` | Hidden app: owns the window, interprets one script, and hosts the `luavgl` bindings. |
+| `lua_bootstrap` | Hidden native app (~2 KB on ESP, ~16 KB on Linux): loads the runtime module and calls `lua_app_main()`. Every packaged app carries it. |
 | `lua_apps` | "Lua Apps" app: lists, opens and uninstalls the packaged Lua apps (`tactility.lua.*`). |
 
-The split matters. The module loads at boot like any package module (Mystify's
-driver module is the same shape) because it never references `lv_*`. The runner
-is an app, so it loads after LVGL and can use `luavgl` without a firmware
-boot-order change. It resolves `lua_*` from the module at load time.
+The module owns the runtime: interpreter, kernel bindings, LVGL bindings and the
+window. Package modules normally load during the boot scan, before LVGL starts, so
+this package marks its module lazy and the bootstrap calls
+`app_module_load_package("tactility.luaruntime")` when a Lua app starts. By then LVGL
+is up, and the module resolves `lv_*`, `lvgl_lock` and the window-manager API from
+it. No firmware boot-order change is needed.
+
+A packaged Lua app is the script plus this tiny bootstrap; there is one runtime
+implementation and it updates centrally.
 
 [CATALOG.md](CATALOG.md) is the curated coverage checklist and
 [catalog/sdk-coverage.md](catalog/sdk-coverage.md) is the generated per-symbol
@@ -28,13 +33,14 @@ there is no card). The folder is created on demand by **New** or **Save Copy**.
 
 Open the **Lua** app to list them. Selecting one opens the built-in editor
 (the companion is a C app, not a Lua script), with **Save**, **Run**,
-**Export** and **Back**. **New** asks for a name and opens a fresh script in
-the editor. **Export** asks for an app name, packages the script and icons from
-this package, and installs it on the device — the new app appears in the
-launcher immediately. The package uses the Lua runner from the installed
-runtime through the `.lua` extension association. Both views keep the toolbar for the
+**Install** and **Back**. **New** asks for a name and opens a fresh script in
+the editor. **Install** asks for an app name, packages the script, this package's
+icons and the `lua_bootstrap` binary for this device's platform, and installs it
+on the device — the new app appears in the launcher immediately. A packaged app
+uses the runtime module through the bootstrap; the `.lua` extension association
+still starts the hidden runner for loose scripts. Both views keep the toolbar for the
 title and a vertical-dots overflow menu: the browser's **Folder** and **New**,
-and the editor's **Save**, **Run**, **Export** and **Back**, live in that menu.
+and the editor's **Save**, **Run**, **Install** and **Back**, live in that menu.
 The editor's status line shows the file name and a `Ln X, Col Y` readout that
 follows the cursor. Enter keeps the previous line's indentation and adds four
 spaces after a block opener (`{`, `(`, `[`, `then`, `do` or `else`). Tab remains
@@ -84,17 +90,30 @@ real app — icon, name, version, uninstall — is packaged with
 
 ```powershell
 py Apps\LuaRuntime\tools\lua-app\make_lua_app.py --script my_app.lua --name "My App"
-tt app install tactility.lua.my-app.app --host 192.168.0.245
+tt app install tactility.lua.myapp.app --host 192.168.0.245
 ```
 
-The package carries `lua/main.lua`, the icons and the assets. Its manifest names
-`lua/main.lua` as the app binary; the firmware finds the runner through the
-`.lua` extension association and passes the file to it. The app keeps its own install directory and app data, so the
-chunk receives that directory as `...` and assets resolve from the package.
+The package carries `lua/main.lua`, the icons, the assets and the tiny
+`lua_bootstrap` binary for each target platform under `bin/<platform>/`. Its
+manifest names `lua_bootstrap` as the app binary; the bootstrap loads the installed
+Lua Runtime module on demand and calls `lua_app_main(<install>/lua/main.lua)`. The
+app keeps its own install directory and app data, so the chunk receives that
+directory as `...` and assets resolve from the package.
 Pass `--assets <dir>` to copy files into `assets/`; image `src` values may use the
 resulting absolute path, which the bindings prefix with LVGL's `A:` drive. PNG
 files decode through the firmware's lodepng decoder; SVG icons do not decode on
 device.
+
+The build the bootstrap comes from must exist first:
+
+```powershell
+tt app build --path Apps\LuaRuntime -a esp32p4
+py Apps\LuaRuntime\tools\lua-app\make_lua_app.py --script my_app.lua --name "My App" --platform esp32p4
+```
+
+`make_lua_app.py` reads `bin/<platform>/lua_bootstrap.{elf,so}` from the built
+`Apps/LuaRuntime/build/tactility.luaruntime.app`, so the script package always
+matches the runtime that was built with it.
 
 `image:set{ bin = data }` takes an LVGL `.bin` image (RGB565A8) that is already
 in a Lua string, e.g. from `tactility.fs.read(path)`, and points the image at
@@ -102,12 +121,13 @@ that memory. The string stays referenced and the decoded descriptor is cached,
 so repeated draws do not decode anything. This is the option for firmware builds
 without a decoded-image cache.
 
-The same package can be created without a PC: **Export** in the editor asks for
+The same package can be created without a PC: **Install** in the editor asks for
 an app name and builds/installs the tar on the device.
 
-The Lua Runtime package must be installed: its module supplies the interpreter.
-When the runner changes, update the LuaRuntime package; script packages don't
-carry a copy and don't need rebuilding.
+The Lua Runtime package must be installed: its module supplies the interpreter, the
+bindings and the window. When the runtime changes, update the LuaRuntime package;
+script packages don't carry a copy and don't need rebuilding (the tiny bootstrap
+only uses the stable `app_module_load_package`/`lua_app_main` contract).
 
 ## Multi-file scripts
 
@@ -151,12 +171,10 @@ its file, the file survives reinstalling or updating the app, and the same key i
 two apps cannot collide. The value is the id from the app's manifest, so Weather
 stores under `tactility.lua.weather`.
 
-The runner and the runtime must agree on Lua's number layout: the runner comes
-from the LuaRuntime package, and the Lua C API passes `lua_Integer` values by
-width. 0.1.24 moved integers to 64-bit (floats stay 32-bit), so a runner built
-against an earlier runtime aborts inside the runtime module when its script is
-evaluated. Repackage it with 0.1.24; the script and assets do not change. Hello
-0.1.2 is rebuilt for it.
+The bootstrap contains no Lua code: the interpreter lives only in the module, so
+there is no per-package interpreter copy to keep in sync. Packaged apps still
+declare `lua.runtime.api=N`; the runner checks `_LUA_RUNTIME_API` and shows an
+update message instead of running a script that asks for a newer API.
 
 ## Lua Apps
 
@@ -185,7 +203,7 @@ Build a release folder and publish it with
 (clone it next to this repository for the local commands):
 
 ```powershell
-# 1. Build the runtime package (module + lua, lua_runner and lua_apps)
+# 1. Build the runtime package (module + lua, lua_bootstrap and lua_apps)
 .\tt.ps1 app build --path Apps\LuaRuntime -a esp32p4
 
 # 2. Package the scripts that should appear in the repository
@@ -743,9 +761,9 @@ to one-past-the-end of a loaded section to the end of its copy instead of
 `NULL`; the runtime no longer uses that pattern. `tools/elf-audit/elf_audit.py`
 still guards the S3 loader in CI by rejecting the resulting `NULL` relocation.
 
-The earlier boot-order change is **not** needed with this split: the module has
-no LVGL references, and the runner is an app. The firmware boot path is back to
-upstream's.
+The boot-order change is **not** needed with this split: the module is lazy-loaded
+when the first Lua app starts (after LVGL is up), and the bootstrap is a normal
+app. The firmware boot path is back to upstream's.
 
 ## Build
 
@@ -757,7 +775,7 @@ tt app install --host <device-ip>
 ```
 
 This is a multi-binary v3 package: `get_binary_dirs()` builds `lua/`,
-`lua_runner/` and `lua_runtime/` as independent CMake projects.
+`lua_bootstrap/`, `lua_runtime/` and `lua_apps/` as independent CMake projects.
 
 ## Limits
 

@@ -7,18 +7,26 @@ the installer picks the binaries for the current platform.
 
 ## What the package contains
 
-`bin/linux-x86_64/` has the same three apps and one module as the ESP build, as
-shared objects:
+`bin/linux-x86_64/` has the same apps and module as the ESP build, as shared
+objects:
 
 - `lua.so` — the companion/browser
-- `lua_runner.so` — the hidden script runner
+- `lua_bootstrap.so` — the hidden script runner (and the binary inside every packaged app)
 - `lua_apps.so` — the Lua Apps manager
-- `lua_runtime.so` — the Lua interpreter and `tactility.*` bindings module
+- `lua_runtime.so` — the Lua interpreter, `tactility.*` bindings, `luavgl` and the window
 
 The POSIX app loader `dlopen()`s the module and calls its `main()`, which returns
 the `Module*`, exactly like the ESP ELF loader does. Apps are resolved by the
-manifest's `app.N.binary`, so they keep their names (`lua_runner.so`) instead of
+manifest's `app.N.binary`, so they keep their names (`lua_bootstrap.so`) instead of
 the loader's `app.so` fallback.
+
+The runtime module is marked lazy in the package. It is loaded by
+`app_module_load_package("tactility.luaruntime")` when the first Lua app starts, so it
+can resolve the LVGL symbols that the simulator's process exports.
+
+The bootstrap resolves `lua_app_main` from the module with
+`module_resolve_symbol_global()`, so the module has to be loaded (and global on
+POSIX) before a packaged app starts.
 
 ## Firmware requirement
 

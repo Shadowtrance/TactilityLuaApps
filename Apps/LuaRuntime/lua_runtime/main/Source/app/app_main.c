@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+//
+// The Lua app runtime. A packaged Lua app is a tiny bootstrap ELF (see lua_bootstrap/)
+// that loads this module on demand and resolves lua_app_main() from it. The module owns
+// the window, the Lua runtime and the luavgl bindings, so app packages stay small and
+// every app uses the same runtime.
+
 #include <app/event.h>
 #include <app/manager.h>
 #include <app/manifest.h>
@@ -27,19 +34,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-/*
- * Lua script runner (hidden app).
- *
- * The companion starts this with the script's absolute path as argv[0], or a
- * packaged Lua app starts it without arguments and it runs its own
- * <install>/lua/main.lua. It owns the window, the Lua runtime and the luavgl
- * bindings for one script.
- *
- * The interpreter and kernel bindings live in the `lua_runtime` package module;
- * this app resolves `lua_*` from it at load time, exactly like an ELF app
- * binding to a firmware module. luavgl lives here because this app loads after
- * LVGL, so it can reference lv_* without the module needing a boot-order fix.
- */
+// Exported by app-module; declared locally until the SDK is rebuilt from that firmware.
+extern error_t app_manager_get_app_id(AppInstanceId app_instance_id, char* buffer, size_t buffer_size);
 
 struct ScriptContext {
     const char* path;
@@ -61,7 +57,7 @@ static int read_runtime_api(struct LuaRuntime* runtime) {
     return api;
 }
 
-/** Reads `lua.runtime.api=` from a package's manifest; the runner's own version is the floor. */
+/** Reads `lua.runtime.api=` from a package's manifest; the runtime's own version is the floor. */
 static int read_required_api(const char* install_dir) {
     char path[FILE_MAX_PATH_STRING_LENGTH];
     const int written = snprintf(path, sizeof(path), "%s/manifest.properties", install_dir);
@@ -231,88 +227,48 @@ static void create_widgets(lv_obj_t* parent, void* user_data) {
     }
 }
 
-/*
- * A packaged Lua app ships this runner as its binary plus a lua/main.lua. There
- * is no argument in that case, so resolve the script from our own install
- * directory. While an app starts, its own instance is the topmost one, which is
- * how we learn which manifest to ask about.
+/**
+ * Runs @a script_path in the calling app's window.
+ *
+ * Called by the bootstrap ELF through module_resolve_symbol_global(). The app instance is the
+ * caller's, so its paths, settings and teardown stay the script package's - even when a dialog
+ * becomes the topmost app.
  */
-#define LUA_RUNNER_APP_ID "lua.runner"
+error_t lua_app_main(const char* script_path) {
+    const char* path = script_path;
+    const AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
-/** The companion and the Files app start lua.runner directly; a packaged app does not. */
-static bool is_runner_direct_start(void) {
     AppId app_id;
-    if (app_manager_get_topmost_app_id(app_id, sizeof(app_id)) != ERROR_NONE) {
-        return true;
-    }
-    return strcmp(app_id, LUA_RUNNER_APP_ID) == 0;
-}
-
-static bool resolve_packaged_app(
-    char* out_path,
-    size_t path_size,
-    char* out_name,
-    size_t name_size,
-    char* out_dir,
-    size_t dir_size
-) {
-    AppId app_id;
-    if (app_manager_get_topmost_app_id(app_id, sizeof(app_id)) != ERROR_NONE) {
-        LOG_W("LuaRunner", "could not resolve the current app id");
-        return false;
-    }
-
     char install_dir[FILE_MAX_PATH_STRING_LENGTH];
-    if (app_paths_get_install_directory(app_id, install_dir, sizeof(install_dir)) != ERROR_NONE) {
-        LOG_W("LuaRunner", "%s is not an installed package", app_id);
-        return false;
-    }
+    const bool has_install_dir =
+        app_manager_get_app_id(app_instance_id, app_id, sizeof(app_id)) == ERROR_NONE &&
+        app_paths_get_install_directory(app_id, install_dir, sizeof(install_dir)) == ERROR_NONE;
 
-    const int written = snprintf(out_path, path_size, "%s/lua/main.lua", install_dir);
-    if (written <= 0 || (size_t)written >= path_size) {
-        return false;
-    }
-
-    snprintf(out_dir, dir_size, "%s", install_dir);
-
-    struct AppManifest manifest;
-    if (app_manager_find_manifest(app_id, &manifest) == ERROR_NONE) {
-        snprintf(out_name, name_size, "%s", manifest.name);
-    } else {
-        snprintf(out_name, name_size, "%s", "Lua");
-    }
-
-    LOG_I("LuaRunner", "packaged app %s: %s", app_id, out_path);
-    return true;
-}
-
-int main(int argc, char* argv[]) {
-    const char* path = (argc > 0) ? argv[0] : NULL;
-
-    char name[APP_MANIFEST_NAME_LENGTH + 1] = "Lua";
-    char script_arg[FILE_MAX_PATH_STRING_LENGTH] = "";
     char packaged_path[FILE_MAX_PATH_STRING_LENGTH];
     bool packaged = false;
-    int required_api = LUA_RUNTIME_API_VERSION;
-
-    if (!is_runner_direct_start()) {
-        packaged = resolve_packaged_app(
-            packaged_path,
-            sizeof(packaged_path),
-            name,
-            sizeof(name),
-            script_arg,
-            sizeof(script_arg)
-        );
-        if (packaged) {
+    if (has_install_dir) {
+        const int written = snprintf(packaged_path, sizeof(packaged_path), "%s/lua/main.lua", install_dir);
+        if (written > 0 && (size_t)written < sizeof(packaged_path)) {
             if (path == NULL) {
                 path = packaged_path;
+                packaged = true;
+            } else {
+                packaged = strcmp(path, packaged_path) == 0;
             }
-            required_api = read_required_api(script_arg);
         }
     }
 
-    if (path != NULL && !packaged) {
+    char name[APP_MANIFEST_NAME_LENGTH + 1] = "Lua";
+    int required_api = LUA_RUNTIME_API_VERSION;
+
+    if (packaged) {
+        required_api = read_required_api(install_dir);
+        struct AppManifest manifest;
+        if (app_manager_find_manifest(app_id, &manifest) == ERROR_NONE) {
+            snprintf(name, sizeof(name), "%s", manifest.name);
+        }
+        LOG_I("LuaRunner", "packaged app %s: %s", app_id, path);
+    } else if (path != NULL) {
         const char* slash = strrchr(path, '/');
         const char* base = (slash != NULL) ? slash + 1 : path;
 
@@ -328,7 +284,11 @@ int main(int argc, char* argv[]) {
         if (name[0] >= 'a' && name[0] <= 'z') {
             name[0] = (char)(name[0] - ('a' - 'A'));
         }
+    }
 
+    char script_arg[FILE_MAX_PATH_STRING_LENGTH] = "";
+    if (path != NULL) {
+        const char* slash = strrchr(path, '/');
         if (slash != NULL) {
             size_t directory_length = (size_t)(slash - path);
             if (directory_length >= sizeof(script_arg)) {
@@ -340,8 +300,6 @@ int main(int argc, char* argv[]) {
     }
 
     LOG_I("LuaRunner", "started: %s", path != NULL ? path : "(no path)");
-
-    AppInstanceId app_instance_id = app_scheduler_current_app_id();
 
     struct ScriptContext context = {
         .path = path,
@@ -399,5 +357,5 @@ int main(int argc, char* argv[]) {
     task_event_group_destruct(&event_group);
 
     LOG_I("LuaRunner", "stopped");
-    return 0;
+    return ERROR_NONE;
 }

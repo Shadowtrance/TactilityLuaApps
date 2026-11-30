@@ -21,11 +21,11 @@ test that proves it.
 | Status | Item | Notes |
 |---|---|---|
 | [x] | External `lua_runtime` module | Lua 5.5; no firmware fork |
-| [x] | Hidden `lua_runner` app | Owns the window, Lua state and `luavgl` |
-| [x] | Companion `lua` app | Browser, editor, Run, Export |
+| [x] | Hidden `lua_bootstrap` app | Loads the runtime module on demand; the module owns the window, Lua state and `luavgl` |
+| [x] | Companion `lua` app | Browser, editor, Run, Install |
 | [x] | Script folder `<storage>/lua` | Configurable; persisted in appdata |
 | [x] | Package v3 output | Launcher tile, manifest, icons, module |
-| [x] | On-device Export | Tar writer + `app_install()` |
+| [x] | On-device Install | Tar writer + `app_install()` |
 | [x] | Runtime API guard | `LUA_RUNTIME_API_VERSION` = 7 |
 | [x] | Toolbar close actions | Runner and companion emit `APP_EVENT_CLOSE` |
 | [x] | Missing-export failure | Module load fails at install, not at script runtime |
@@ -230,11 +230,11 @@ be read back from it unaided.
 | Status | Item | Notes |
 |---|---|---|
 | [x] | Themed browser | Examples + script folder |
-| [x] | Editor | Save, Run, Export, Back |
+| [x] | Editor | Save, Run, Install, Back |
 | [x] | New file | Input dialog |
 | [x] | Folder picker | Persists the script folder |
 | [x] | Save Copy | Bundled examples are read-only |
-| [x] | On-device Export | Tar + install |
+| [x] | On-device Install | Tar + install |
 | [x] | Toolbar close | Emits the app close event |
 | [x] | PC GUI designer | `tools/lua-gui-designer`; simulator profiles, Material/mono theme, system bars, tree drag/context, editable code, absolute + percentage + flex + grid layout, multi-select align/distribute, Lua export |
 | [x] | POSIX / simulator package | `linux-x86_64` .so package; `catalog/simulator.md` |

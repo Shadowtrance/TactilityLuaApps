@@ -411,7 +411,7 @@ static void launch_dialog_job(void* argument) {
 
     const char* folder_arguments[] = { "--folder", "--no-files", "--max-bytes=256", NULL };
     const char* new_file_arguments[] = { "New script", "File name (no .lua needed)", "", NULL };
-    const char* export_arguments[] = { "Make app", "App name", prefill, NULL };
+    const char* export_arguments[] = { "Install app", "App name", prefill, NULL };
     app_start_context_set_arguments(
         &start,
         kind == DIALOG_FOLDER ? folder_arguments : (kind == DIALOG_EXPORT_NAME ? export_arguments : new_file_arguments)
@@ -458,11 +458,12 @@ static void queue_dialog(struct Context* context, enum DialogKind kind, const ch
 }
 
 /*
- * On-device export: a packaged Lua app is a tar with a manifest, icons and the
- * script at lua/main.lua. The runner is not copied: the manifest names the
- * installed LuaRuntime package, whose bin/<platform>/lua_runner is loaded
- * instead. Writing the tar here keeps the feature free of firmware changes; the
- * firmware's app_install() does the extraction and registration.
+ * On-device export: a packaged Lua app is a tar with a manifest, icons, the
+ * script at lua/main.lua and this runtime package's tiny bootstrap binary under
+ * bin/<platform>/lua_bootstrap. The bootstrap resolves lua_app_main() from the
+ * installed LuaRuntime module, so the exported app carries no interpreter and no
+ * per-app runner. Writing the tar here keeps the feature free of firmware
+ * changes; the firmware's app_install() does the extraction and registration.
  */
 
 #define TAR_BLOCK_SIZE 512
@@ -641,25 +642,18 @@ static bool read_manifest_value(const char* key, char* out_value, size_t value_s
 
 static void slugify(const char* name, char* out_slug, size_t size) {
     size_t length = 0;
-    bool last_dash = false;
     for (const char* character = name; *character != '\0' && length + 1 < size; character++) {
         char value = *character;
         if (value >= 'A' && value <= 'Z') {
             value = (char)(value + ('a' - 'A'));
         }
 
+        // App ids only allow letters, digits and '.' (firmware AppManifest validation).
         if ((value >= 'a' && value <= 'z') || (value >= '0' && value <= '9')) {
             out_slug[length++] = value;
-            last_dash = false;
-        } else if (length > 0 && !last_dash) {
-            out_slug[length++] = '-';
-            last_dash = true;
         }
     }
 
-    while (length > 0 && out_slug[length - 1] == '-') {
-        length--;
-    }
     out_slug[length] = '\0';
 
     if (length == 0) {
@@ -690,11 +684,11 @@ static void export_app_job(void* argument) {
     struct ExportJob* job = (struct ExportJob*)argument;
     struct Context* context = job->context;
 
-    char message[128] = "Export failed";
+    char message[128] = "Install failed";
 
     static char platform[32];
     if (!find_device_platform(platform, sizeof(platform))) {
-        snprintf(message, sizeof(message), "Export failed: platform not found");
+        snprintf(message, sizeof(message), "Install failed: platform not found");
         goto finish;
     }
 
@@ -702,7 +696,7 @@ static void export_app_job(void* argument) {
     // runs at a time; the app's export flag serializes them.
     static char install_dir[FILE_MAX_PATH_STRING_LENGTH];
     if (app_paths_get_install_directory(PACKAGE_ID, install_dir, sizeof(install_dir)) != ERROR_NONE) {
-        snprintf(message, sizeof(message), "Export failed: no install dir");
+        snprintf(message, sizeof(message), "Install failed: no install dir");
         goto finish;
     }
 
@@ -712,16 +706,44 @@ static void export_app_job(void* argument) {
         snprintf(icon, sizeof(icon), "%s/icon.svg", install_dir) <= 0 ||
         snprintf(mono_icon, sizeof(mono_icon), "%s/icon_mono.svg", install_dir) <= 0
     ) {
-        snprintf(message, sizeof(message), "Export failed: path too long");
+        snprintf(message, sizeof(message), "Install failed: path too long");
         goto finish;
     }
     if (access(icon, F_OK) != 0 || access(mono_icon, F_OK) != 0) {
-        snprintf(message, sizeof(message), "Export failed: icons missing");
+        snprintf(message, sizeof(message), "Install failed: icons missing");
         goto finish;
     }
 
     static char slug[APP_MANIFEST_ID_LENGTH + 1];
     slugify(job->name, slug, sizeof(slug));
+
+    static char bootstrap[FILE_MAX_PATH_STRING_LENGTH + 64];
+    static char bootstrap_name[96];
+    static const char* const bootstrap_suffixes[] = { "elf", "so" };
+    const char* bootstrap_suffix = NULL;
+    for (size_t i = 0; i < sizeof(bootstrap_suffixes) / sizeof(bootstrap_suffixes[0]); i++) {
+        const char* suffix = bootstrap_suffixes[i];
+        const int written = snprintf(
+            bootstrap,
+            sizeof(bootstrap),
+            "%s/bin/%s/lua_bootstrap.%s",
+            install_dir,
+            platform,
+            suffix
+        );
+        if (written <= 0 || (size_t)written >= sizeof(bootstrap)) {
+            continue;
+        }
+        if (access(bootstrap, F_OK) == 0) {
+            bootstrap_suffix = suffix;
+            snprintf(bootstrap_name, sizeof(bootstrap_name), "bin/%s/lua_bootstrap.%s", platform, suffix);
+            break;
+        }
+    }
+    if (bootstrap_suffix == NULL) {
+        snprintf(message, sizeof(message), "Install failed: bootstrap missing");
+        goto finish;
+    }
 
     static char full_id[64];
     snprintf(full_id, sizeof(full_id), "tactility.lua.%s", slug);
@@ -739,7 +761,7 @@ static void export_app_job(void* argument) {
 
     static char data_path[FILE_MAX_PATH_STRING_LENGTH];
     if (paths_get_data_path(data_path, sizeof(data_path)) != ERROR_NONE) {
-        snprintf(message, sizeof(message), "Export failed: no data path");
+        snprintf(message, sizeof(message), "Install failed: no data path");
         goto finish;
     }
 
@@ -749,7 +771,7 @@ static void export_app_job(void* argument) {
         snprintf(temp_dir, sizeof(temp_dir), "%s/tmp", data_path) <= 0 ||
         snprintf(archive_path, sizeof(archive_path), "%s/%s.app", temp_dir, app_id) <= 0
     ) {
-        snprintf(message, sizeof(message), "Export failed: path too long");
+        snprintf(message, sizeof(message), "Install failed: path too long");
         goto finish;
     }
     mkdir(temp_dir, 0777);
@@ -768,7 +790,7 @@ static void export_app_job(void* argument) {
         "description=Created on the device from %s\n"
         "app.0.id=%s\n"
         "app.0.name=%s\n"
-        "app.0.binary=lua/main.lua\n"
+        "app.0.binary=lua_bootstrap\n"
         "lua.runtime.api=%d\n"
         "requires.ram=1M\n",
         sdk,
@@ -783,7 +805,7 @@ static void export_app_job(void* argument) {
 
     FILE* archive = fopen(archive_path, "wb");
     if (archive == NULL) {
-        snprintf(message, sizeof(message), "Export failed: cannot write archive");
+        snprintf(message, sizeof(message), "Install failed: cannot write archive");
         goto finish;
     }
 
@@ -791,6 +813,7 @@ static void export_app_job(void* argument) {
         tar_add_text(archive, "manifest.properties", manifest) &&
         tar_add_file(archive, "icon.svg", icon, 0644) &&
         tar_add_file(archive, "icon_mono.svg", mono_icon, 0644) &&
+        tar_add_file(archive, bootstrap_name, bootstrap, 0755) &&
         tar_add_file(archive, "lua/main.lua", job->script_path, 0644) &&
         tar_finish(archive);
 
@@ -798,7 +821,7 @@ static void export_app_job(void* argument) {
 
     if (!written) {
         remove(archive_path);
-        snprintf(message, sizeof(message), "Export failed: archive error");
+        snprintf(message, sizeof(message), "Install failed: archive error");
         goto finish;
     }
 
@@ -806,7 +829,7 @@ static void export_app_job(void* argument) {
     remove(archive_path);
 
     if (error != ERROR_NONE) {
-        snprintf(message, sizeof(message), "Export failed: %s", error_to_string(error));
+        snprintf(message, sizeof(message), "Install failed: %s", error_to_string(error));
     } else {
         snprintf(message, sizeof(message), "Installed %s", job->name);
     }
@@ -839,7 +862,7 @@ static void start_export(struct Context* context, const char* name) {
 
     struct ExportJob* job = (struct ExportJob*)malloc(sizeof(struct ExportJob));
     if (job == NULL) {
-        set_status(context, "Export failed: out of memory");
+        set_status(context, "Install failed: out of memory");
         return;
     }
 
@@ -855,11 +878,11 @@ static void start_export(struct Context* context, const char* name) {
     if (file_ops_queue(export_app_job, job, NULL) != ERROR_NONE) {
         free(job);
         context->export_running = false;
-        set_status(context, "Export failed: queue full");
+        set_status(context, "Install failed: queue full");
         return;
     }
 
-    set_status(context, "Exporting...");
+    set_status(context, "Installing...");
 }
 
 static char* read_file(const char* path) {

@@ -23,10 +23,15 @@
 #include <lauxlib.h>
 #include <lua.h>
 #include <lualib.h>
+#include <tactility/error.h>
+
+// Entry point resolved by the lua_bootstrap ELF in every packaged app.
+error_t lua_app_main(const char* script_path);
 
 const struct ModuleSymbol lua_module_symbols[] = {
     // lua-module's own API: enough for an app to drive a runtime without
     // touching the raw Lua C API below.
+    DEFINE_MODULE_SYMBOL(lua_app_main),
     DEFINE_MODULE_SYMBOL(lua_runtime_alloc),
     DEFINE_MODULE_SYMBOL(lua_runtime_free),
     DEFINE_MODULE_SYMBOL(lua_runtime_eval),

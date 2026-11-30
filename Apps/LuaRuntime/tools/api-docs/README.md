@@ -8,7 +8,7 @@ The entries come from the binding sources, not a second list:
 - `bindings/*.toml` for generated capabilities (signatures, docs, types,
   constants);
 - the `luaL_Reg` tables in `lua_runtime/main/Source/lua` and
-  `lua_runner/main/Source/luavgl`, plus the doc comment above each C function;
+  `lua_runtime/main/Source/app/luavgl`, plus the doc comment above each C function;
 - the LVGL constant tables, `icons_shared.inc` and the `SYMBOL` table.
 
 Adding a doc comment above a binding function and rerunning the generator is

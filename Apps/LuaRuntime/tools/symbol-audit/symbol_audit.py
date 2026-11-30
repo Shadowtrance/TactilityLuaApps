@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Audit the Lua runner's unresolved symbols against module exports.
+"""Audit the Lua runtime module's unresolved symbols against module exports.
 
-The runner is a side-loaded ELF. At load time it resolves `lv_*` from the
-`lvgl-module` and `lua_*` from the `lua_runtime` module. A symbol that is
-present at link time but absent from a module's export table makes the app fail
-to start, so every new binding needs a matching `DEFINE_MODULE_SYMBOL`.
+The runtime module is loaded on demand from the LuaRuntime package. At load time
+it resolves `lv_*` from the `lvgl-module` and the window-manager API from
+`lvgl-window-manager-module`. A symbol that is present at link time but absent
+from a module's export table makes the module fail to load, so every new binding
+needs a matching `DEFINE_MODULE_SYMBOL` in that module.
 
-This tool reads the built runner's dynamic undefined symbols with `nm`, parses
+This tool reads the built module's dynamic undefined symbols with `nm`, parses
 the module `symbols.c` tables and reports the difference. `--fix` appends the
 missing entries to the correct table.
 
 Examples:
     py Apps\\LuaRuntime\\tools\\symbol-audit\\symbol_audit.py --check
     py Apps\\LuaRuntime\\tools\\symbol-audit\\symbol_audit.py --fix
-    py Apps\\LuaRuntime\\tools\\symbol-audit\\symbol_audit.py --elf path\\to\\lua_runner.elf
+    py Apps\\LuaRuntime\\tools\\symbol-audit\\symbol_audit.py --elf path\\to\\lua_runtime.elf
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ import sys
 from pathlib import Path
 
 RUNTIME_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_ELF = RUNTIME_ROOT / "build" / "package-intermediate" / "bin" / "esp32p4" / "lua_runner.elf"
+DEFAULT_ELF = RUNTIME_ROOT / "build" / "package-intermediate" / "bin" / "esp32p4" / "lua_runtime.elf"
 DEFAULT_RUNTIME_SYMBOLS = RUNTIME_ROOT / "lua_runtime" / "main" / "Source" / "symbols.c"
 SYMBOL_RE = re.compile(r"DEFINE_MODULE_SYMBOL\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
 NM_RE = re.compile(r"\bU\s+([A-Za-z_][A-Za-z0-9_]*)\s*$")

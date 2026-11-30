@@ -9,14 +9,17 @@
 /*
  * External Lua runtime module.
  *
- * This module is only the interpreter and the kernel bindings. It deliberately
- * references no LVGL symbol, so it loads at boot like any other package module
- * (Mystify's driver module is the same shape). The UI lives in the `lua_runner`
- * app, which loads after LVGL and resolves `lua_*` from this module.
+ * The module hosts the whole runtime: the interpreter, the kernel bindings, the
+ * luavgl bindings and the app window. Package modules normally load during the
+ * boot scan, before LVGL starts, so this package marks the module lazy
+ * (module.0.lazy=true) and lua_bootstrap loads it with
+ * app_module_load_package() when a Lua app starts. By then it can resolve lv_* and
+ * the window-manager API from the LVGL modules, and it exposes lua_app_main() for
+ * the bootstrap ELF.
  *
- * The module exports the runtime API and the whole Lua C API through
- * symbols.c, so side-loaded apps bind to this interpreter instead of carrying
- * their own copy.
+ * The module exports the runtime API, lua_app_main and the whole Lua C API
+ * through symbols.c, so side-loaded apps bind to this interpreter instead of
+ * carrying their own copy.
  *
  * The interpreter itself has no global state, but the module now gates new
  * runtimes: stopping it makes lua_runtime_alloc() fail until it is started

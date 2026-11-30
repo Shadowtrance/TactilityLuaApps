@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-28T14:58:39",
-  "sdk": "C:\\Users\\teron\\.tactility\\sdk\\0.8.0-dev\\platform-esp32p4\\TactilitySDK",
-  "firmware": "C:\\Users\\teron\\espidf-projects\\TactilityWork",
+  "generated_at": "2026-11-30T10:53:57",
+  "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
+  "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
   "idf_version": "6.1",
   "sdk_commit": "89dbd91f335b6f718d2f1fe8c23ea70feb81ab4b",
-  "firmware_commit": "89dbd91f",
-  "firmware_dirty": true,
+  "firmware_commit": "90f394dd",
+  "firmware_dirty": null,
   "symbols": [
     {
       "module": "TactilityKernel",
@@ -4890,6 +4890,14 @@
     },
     {
       "module": "app-module",
+      "name": "app_manager_get_app_id",
+      "status": "bound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
       "name": "app_manager_get_topmost_app_id",
       "status": "bound",
       "header": "app/manager.h",
@@ -5325,6 +5333,14 @@
       "name": "app_module_for_each",
       "status": "unbound",
       "header": "app/install.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
+      "name": "app_module_load_package",
+      "status": "unbound",
+      "header": "",
       "source": "export",
       "note": ""
     },
@@ -7162,6 +7178,14 @@
     },
     {
       "module": "http-module",
+      "name": "http_download_get_received",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "http_download_poll",
       "status": "unbound",
       "header": "http/download.h",
@@ -7597,6 +7621,14 @@
       "name": "location_get_precision",
       "status": "unbound",
       "header": "location/location.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "location-module",
+      "name": "location_is_configured",
+      "status": "unbound",
+      "header": "",
       "source": "export",
       "note": ""
     },
@@ -10986,6 +11018,14 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lvgl_keyboard_get_app_group",
+      "status": "bound",
+      "header": "lvgl/devices/keyboard.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lvgl_list_add_button",
       "status": "bound",
       "header": "lvgl/widgets/list.h",
@@ -13762,14 +13802,6 @@
     },
     {
       "module": "lvgl-module",
-      "name": "lvgl_keyboard_get_app_group",
-      "status": "unbound",
-      "header": "lvgl/devices/keyboard.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
       "name": "lvgl_keyboard_remove",
       "status": "unbound",
       "header": "lvgl/devices/keyboard.h",
@@ -14458,6 +14490,14 @@
     },
     {
       "module": "lvgl-window-manager-module",
+      "name": "window_manager_emoji_dialog",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-window-manager-module",
       "name": "window_manager_get_active_layer",
       "status": "unbound",
       "header": "lvgl_window_manager/window_manager.h",
@@ -14485,6 +14525,38 @@
       "name": "window_manager_overlay_show",
       "status": "unbound",
       "header": "lvgl_window_manager/window_manager.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-window-manager-module",
+      "name": "window_manager_progress_dialog",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-window-manager-module",
+      "name": "window_manager_progress_dialog_close",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-window-manager-module",
+      "name": "window_manager_progress_dialog_set_progress",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-window-manager-module",
+      "name": "window_manager_progress_dialog_set_title",
+      "status": "unbound",
+      "header": "",
       "source": "export",
       "note": ""
     },
