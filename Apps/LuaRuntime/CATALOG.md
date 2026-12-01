@@ -160,7 +160,7 @@ test that proves it.
 | [x] | `bundle` | hand-written; typed key/value handles with `new`/`set`/`get`/`has`/`type`/`clone` | `tests/bundle_preferences.lua` |
 | [x] | `preferences` | hand-written; file-backed typed stores with `open`/`set`/`get`/`has`/`type`/`close` | `tests/bundle_preferences.lua` |
 | [x] | `app` | hand-written | `tests/app.lua` |
-| [x] | App lifecycle | list/start/stop/is_running/current/install/uninstall from Lua; stop refuses the running script, uninstall refuses the runtime |
+| [x] | App lifecycle | list/start/stop/is_running/current/data_path/install/uninstall from Lua; stop refuses the running script, uninstall refuses the runtime |
 | [x] | Dialogs / input dialog | `tactility.ui.alert/input/select`, native window-manager dialogs | `tests/dialogs.lua`; interactive flows manual |
 | [x] | File picker | `tactility.fs.pick_file/pick_files/pick_folder` with a callback, served by the native file dialog | `tests/fs.lua` option errors, `tests/picker.lua` cancel/release; selection flow manual |
 | [x] | Notification events | Runner timer + `notification_subscribe` | `subscribe(callback)`, `EVENT`, `tests/notification_events.lua` |
@@ -215,6 +215,8 @@ be read back from it unaided.
 | [x] | UI | UI | Theme-native cards and button |
 | [x] | Game | UI + timer | Whack-a-mole |
 | [x] | Files | `lvgl.Files` + `fs` | Directory browser; tap to enter, long-press to go up |
+| [x] | Calculator | UI + grid | Four-function calculator with a 4x5 button grid |
+| [x] | Todo | preferences + checkbox | Persistent task list; add, check off and delete tasks |
 | [x] | Fireworks | UI + timer | No-asset particle demo; T-Deck CPU limits it to a lighter frame rate |
 | [x] | Clock / Hello | time / text | Text-result examples |
 | [ ] | Calculator | UI only | Good next clone |

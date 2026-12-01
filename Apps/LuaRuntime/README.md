@@ -652,6 +652,8 @@ runtime gains something a packaged app depends on.
 - `bindings.lua` — fs, time, device, settings, power and Wi-Fi smoke test.
 - `settings.lua` — multi-key round trip, replacement, `keys`/`has`/`remove`/`clear`,
   and repeated writes after the file already exists (the FAT rename case).
+- `app.lua` — app list and lifecycle start/stop guards, `current()` and the
+  per-app `data_path()`.
 - `dialogs.lua` — native alert/input/select option validation and dismissing an alert.
 - `download.lua` — HTTPS download to a file and the result shape.
 - `tile_grid.lua` — launcher grid items, styles, paging and lookup.

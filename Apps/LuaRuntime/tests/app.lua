@@ -45,4 +45,12 @@ assert(
     "stopping the current app should be refused"
 )
 
-result = string.format("app PASS: %d apps, current %s, stop guard", #apps, current)
+local data_path, data_reason = tactility.app.data_path()
+assert(type(data_path) == "string", "data_path() should return a path: " .. tostring(data_reason))
+assert(data_path:find("/appdata/", 1, true) ~= nil, "data_path() should be under appdata")
+assert(tactility.fs.is_directory(data_path), "data_path() should exist")
+
+local data_child = tactility.app.data_path("probe.txt")
+assert(data_child == data_path .. "/probe.txt", "data_path(child) should append the child")
+
+result = string.format("app PASS: %d apps, current %s, stop guard, data path", #apps, current)

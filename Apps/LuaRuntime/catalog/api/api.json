@@ -1,6 +1,6 @@
 {
   "title": "Tactility Lua API",
-  "entry_count": 690,
+  "entry_count": 691,
   "modules": [
     {
       "name": "tactility.app",
@@ -16,7 +16,7 @@
           "group": "Functions",
           "description": "Every registered app, hidden ones included.",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 77
+          "line": 81
         },
         {
           "id": "tactility.app.is_running",
@@ -27,7 +27,7 @@
           "group": "Functions",
           "description": "",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 115
+          "line": 119
         },
         {
           "id": "tactility.app.current",
@@ -38,7 +38,18 @@
           "group": "Functions",
           "description": "The topmost active app id, or nil.",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 121
+          "line": 125
+        },
+        {
+          "id": "tactility.app.data_path",
+          "name": "data_path",
+          "owner": "tactility.app",
+          "kind": "function",
+          "signature": "tactility.app.data_path([child]) -> path | nil, reason",
+          "group": "Functions",
+          "description": "The current app's private data directory (`<data>/appdata/<id>`), created on\nfirst use, or a path inside it. This is the directory apps should keep their\nsettings in: it survives reinstalls of the app and is not shared with other\napps.",
+          "source": "lua_runtime/main/Source/lua/app.cpp",
+          "line": 142
         },
         {
           "id": "tactility.app.start",
@@ -49,7 +60,7 @@
           "group": "Functions",
           "description": "The new app runs normally (its own task and window); this call returns as soon as\nit is scheduled. Arguments are copied by the app module before it returns.",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 136
+          "line": 180
         },
         {
           "id": "tactility.app.stop",
@@ -60,7 +71,7 @@
           "group": "Functions",
           "description": "Accepts the instance id returned by start() or an app id, in which case the most\nrecently started running instance is stopped. Refuses to stop the app that runs the script.",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 180
+          "line": 224
         },
         {
           "id": "tactility.app.install",
@@ -71,7 +82,7 @@
           "group": "Functions",
           "description": "Installs a .app package.",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 210
+          "line": 254
         },
         {
           "id": "tactility.app.uninstall",
@@ -82,7 +93,7 @@
           "group": "Functions",
           "description": "",
           "source": "lua_runtime/main/Source/lua/app.cpp",
-          "line": 221
+          "line": 265
         }
       ]
     },

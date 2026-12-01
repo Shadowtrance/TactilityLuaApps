@@ -325,6 +325,13 @@ void set_password_mode(lua_State* state, lv_obj_t* object, int index) {
     lv_textarea_set_password_mode(object, lua_toboolean(state, index) != 0);
 }
 
+void set_max_length(lua_State* state, lv_obj_t* object, int index) {
+    if (!lv_obj_check_type(object, &lv_textarea_class)) {
+        luaL_error(state, "max_length only applies to text areas");
+    }
+    lv_textarea_set_max_length(object, static_cast<uint32_t>(luaL_checkinteger(state, index)));
+}
+
 /** An image source is a path the LVGL filesystem layer resolves, or a symbol string. */
 void set_source(lua_State* state, lv_obj_t* object, int index) {
     if (!lv_obj_check_type(object, &lv_image_class)) {
@@ -1270,6 +1277,7 @@ constexpr Property PROPERTIES[] = {
     { "margin_top", set_margin_top },
     { "max", set_max },
     { "max_height", set_max_height },
+    { "max_length", set_max_length },
     { "max_width", set_max_width },
     { "min", set_min },
     { "min_height", set_min_height },

@@ -72,6 +72,15 @@ Status: partially implemented (2026-11-21)
   methods `set_path(path, first_page?, select_first?)`, `reload`, `path`,
   `is_loading`, `entry_count` and `has_entry`. Callbacks are detached when the
   runtime closes. `assets/examples/files.lua` is a small browser.
+- `lvgl.TextArea` also accepts `max_length`, alongside `one_line`, `password_mode`
+  and `placeholder`. `assets/examples/calculator.lua` exercises a grid of
+  buttons, and `assets/examples/todo.lua` combines per-app settings, checkboxes
+  and text entry in a persistent task list.
+- `tactility.app.data_path()` returns the running app's private data directory
+  (`<data>/appdata/<id>`), creating it if needed; `data_path(child)` appends a
+  child path. Apps use it for files that are not simple key/value settings, so
+  they do not write into the shared data root. `tactility.settings` already
+  stores its namespaces there.
 - `tactility.http.request(options, callback)` is asynchronous: a worker task
   performs the request and the runner's app loop delivers the callback with the
   LVGL lock held. Options are `url`, `method`, `headers`, `body`, `timeout_ms`,

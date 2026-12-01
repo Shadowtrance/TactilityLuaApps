@@ -53,8 +53,10 @@ struct LuaRuntime;
  * Version 9 adds `tactility.pwm` and `tactility.led_strip` handles.
  *
  * Version 10 adds the `lvgl.Files` widget binding (paged directory view).
+ *
+ * Version 11 adds `max_length` to text areas and `tactility.app.data_path()`.
  */
-#define LUA_RUNTIME_API_VERSION 10
+#define LUA_RUNTIME_API_VERSION 11
 
 /**
  * @brief Create a Lua runtime with the standard library loaded.

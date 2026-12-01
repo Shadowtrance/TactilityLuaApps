@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T15:01:05",
+  "generated_at": "2026-12-01T16:04:45",
   "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
   "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
@@ -4930,6 +4930,14 @@
     },
     {
       "module": "app-module",
+      "name": "app_paths_get_user_data_path",
+      "status": "bound",
+      "header": "app/paths.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
       "name": "app_scheduler_current_app_id",
       "status": "bound",
       "header": "app/scheduler.h",
@@ -5379,14 +5387,6 @@
     {
       "module": "app-module",
       "name": "app_paths_get_install_directory",
-      "status": "unbound",
-      "header": "app/paths.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "app-module",
-      "name": "app_paths_get_user_data_path",
       "status": "unbound",
       "header": "app/paths.h",
       "source": "export",
@@ -10770,6 +10770,14 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lv_textarea_set_max_length",
+      "status": "bound",
+      "header": "widgets/lv_textarea.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lv_textarea_set_one_line",
       "status": "bound",
       "header": "widgets/lv_textarea.h",
@@ -13299,14 +13307,6 @@
     {
       "module": "lvgl-module",
       "name": "lv_textarea_set_cursor_click_pos",
-      "status": "unbound",
-      "header": "widgets/lv_textarea.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
-      "name": "lv_textarea_set_max_length",
       "status": "unbound",
       "header": "widgets/lv_textarea.h",
       "source": "export",

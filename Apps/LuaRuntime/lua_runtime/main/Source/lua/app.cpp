@@ -3,15 +3,19 @@
 
 #include <app/install.h>
 #include <app/manager.h>
+#include <app/paths.h>
 #include <app/scheduler.h>
 #include <app/start.h>
 
 #include <tactility/error.h>
+#include <tactility/paths.h>
 
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstdint>
 #include <cstring>
+#include <sys/stat.h>
 
 extern "C" {
 #include <lauxlib.h>
@@ -128,6 +132,46 @@ int app_current(lua_State* state) {
 }
 
 /**
+ * `tactility.app.data_path([child]) -> path | nil, reason`
+ *
+ * The current app's private data directory (`<data>/appdata/<id>`), created on
+ * first use, or a path inside it. This is the directory apps should keep their
+ * settings in: it survives reinstalls of the app and is not shared with other
+ * apps.
+ */
+int app_data_path(lua_State* state) {
+    AppId id;
+    if (app_manager_get_topmost_app_id(id, sizeof(id)) != ERROR_NONE) {
+        return push_failure(state, "no app is active");
+    }
+
+    char directory[FILE_MAX_PATH_STRING_LENGTH];
+    error_t error = app_paths_get_user_data_directory(id, directory, sizeof(directory));
+    if (error != ERROR_NONE) {
+        return push_failure(state, error_to_string(error));
+    }
+
+    // The parent is created at install time; the per-app directory is not.
+    if (mkdir(directory, 0777) != 0 && errno != EEXIST) {
+        return push_failure(state, "could not create the app data directory");
+    }
+
+    if (lua_isnoneornil(state, 1)) {
+        lua_pushstring(state, directory);
+        return 1;
+    }
+
+    char path[FILE_MAX_PATH_STRING_LENGTH];
+    error = app_paths_get_user_data_path(id, luaL_checkstring(state, 1), path, sizeof(path));
+    if (error != ERROR_NONE) {
+        return push_failure(state, error_to_string(error));
+    }
+
+    lua_pushstring(state, path);
+    return 1;
+}
+
+/**
  * `tactility.app.start(id, args?) -> instance_id | nil, reason`
  *
  * The new app runs normally (its own task and window); this call returns as soon as
@@ -237,6 +281,7 @@ const luaL_Reg app_functions[] = {
     { "list", app_list },
     { "is_running", app_is_running },
     { "current", app_current },
+    { "data_path", app_data_path },
     { "start", app_start },
     { "stop", app_stop },
     { "install", app_install_package },
