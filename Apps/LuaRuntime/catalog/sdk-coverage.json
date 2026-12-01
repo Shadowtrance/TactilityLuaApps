@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-01T13:19:59",
+  "generated_at": "2026-12-01T14:17:41",
   "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
   "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
   "idf_version": "6.1",
   "sdk_commit": "89dbd91f335b6f718d2f1fe8c23ea70feb81ab4b",
-  "firmware_commit": "3c75aeff",
+  "firmware_commit": "df4d4d25",
   "firmware_dirty": null,
   "symbols": [
     {
@@ -149,6 +149,126 @@
       "name": "backlight_set_brightness_default",
       "status": "bound",
       "header": "tactility/drivers/backlight.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_alloc",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_clone",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_free",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_get_bool",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_get_int32",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_get_int64",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_get_string",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_has_bool",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_has_int32",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_has_int64",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_has_string",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_put_bool",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_put_int32",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_put_int64",
+      "status": "bound",
+      "header": "tactility/bundle.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "bundle_put_string",
+      "status": "bound",
+      "header": "tactility/bundle.h",
       "source": "export",
       "note": ""
     },
@@ -485,6 +605,118 @@
       "name": "power_supply_supports_quick_charge",
       "status": "bound",
       "header": "tactility/drivers/power_supply.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_close",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_has_bool",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_has_int32",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_has_int64",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_has_string",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_open",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_opt_bool",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_opt_int32",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_opt_int64",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_opt_string",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_put_bool",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_put_int32",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_put_int64",
+      "status": "bound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "preferences_put_string",
+      "status": "bound",
+      "header": "tactility/preferences.h",
       "source": "export",
       "note": ""
     },
@@ -1706,94 +1938,6 @@
     },
     {
       "module": "TactilityKernel",
-      "name": "bundle_alloc",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_clone",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_free",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_get_bool",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_get_int32",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_get_int64",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_get_string",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_has_bool",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_has_int32",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_has_int64",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_has_string",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
       "name": "bundle_opt_bool",
       "status": "unbound",
       "header": "tactility/bundle.h",
@@ -1819,38 +1963,6 @@
     {
       "module": "TactilityKernel",
       "name": "bundle_opt_string",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_put_bool",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_put_int32",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_put_int64",
-      "status": "unbound",
-      "header": "tactility/bundle.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "bundle_put_string",
       "status": "unbound",
       "header": "tactility/bundle.h",
       "source": "export",
@@ -3341,118 +3453,6 @@
       "name": "power_supply_set_quick_charge_enabled",
       "status": "unbound",
       "header": "tactility/drivers/power_supply.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_close",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_has_bool",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_has_int32",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_has_int64",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_has_string",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_open",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_opt_bool",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_opt_int32",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_opt_int64",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_opt_string",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_put_bool",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_put_int32",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_put_int64",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "preferences_put_string",
-      "status": "unbound",
-      "header": "tactility/preferences.h",
       "source": "export",
       "note": ""
     },

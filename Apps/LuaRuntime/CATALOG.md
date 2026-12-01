@@ -156,13 +156,14 @@ test that proves it.
 | [ ] | `binfont` | — | Custom fonts |
 | [ ] | `graphics` (PPA/SVG) | — | |
 | [ ] | `service` | — | Battery/status services |
-| [ ] | `bundle` / properties files | — | |
+| [x] | `bundle` | hand-written; typed key/value handles with `new`/`set`/`get`/`has`/`type`/`clone` | `tests/bundle_preferences.lua` |
+| [x] | `preferences` | hand-written; file-backed typed stores with `open`/`set`/`get`/`has`/`type`/`close` | `tests/bundle_preferences.lua` |
 | [x] | `app` | hand-written | `tests/app.lua` |
 | [x] | App lifecycle | list/start/stop/is_running/current/install/uninstall from Lua; stop refuses the running script, uninstall refuses the runtime |
 | [x] | Dialogs / input dialog | `tactility.ui.alert/input/select`, native window-manager dialogs | `tests/dialogs.lua`; interactive flows manual |
 | [x] | File picker | `tactility.fs.pick_file/pick_files/pick_folder` with a callback, served by the native file dialog | `tests/fs.lua` option errors, `tests/picker.lua` cancel/release; selection flow manual |
 | [x] | Notification events | Runner timer + `notification_subscribe` | `subscribe(callback)`, `EVENT`, `tests/notification_events.lua` |
-| [!] | Notification actions / Bundle data | — | Actions need Lua-callback lifetime design; Bundle needs a kernel key-enumeration API |
+| [!] | Notification actions / Bundle data | — | Actions need Lua-callback lifetime design; notification payloads aren't passed to Lua yet, but `tactility.bundle` provides standalone handles |
 | [ ] | Clipboard | — | |
 | [x] | Buffer marshalling (I2C) | hand-written helpers + `impl="custom"` | `tests/i2c.lua` read/write/write_read |
 | [ ] | Buffer marshalling (UART/ADC/SPI) | reuse `lua_bindings_check_bytes`/`push_bytes` | Next capabilities |

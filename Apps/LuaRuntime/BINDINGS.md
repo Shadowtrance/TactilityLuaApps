@@ -47,6 +47,15 @@ Status: partially implemented (2026-11-21)
   is the sentinel `tactility.json.null` rather than nil, so array slots and object
   fields keep their position. Input/output is capped at 512 KB, nesting at 64
   levels, and failures return `nil, reason`. Verified with `tests/json.lua`.
+- `tactility.bundle` is hand-written on the kernel `Bundle`: `new(table?)`,
+  `set`, `get(key, default?)`, `has`, `type` and `clone`. Values are booleans,
+  integers (int32 when they fit, int64 otherwise) and strings. Handles are
+  garbage-collected. The kernel bundle has no key enumeration yet.
+- `tactility.preferences` is hand-written on the kernel `Preferences`: `open(path)`
+  returns a file-backed store with `set`, `get(key, default?)`, `has`, `type` and
+  `close()`. Changes persist on `close` (or garbage collection). Values use the
+  same bool/int32/int64/string mapping as bundles.
+  Both are covered by `tests/bundle_preferences.lua`.
 - `tactility.http.request(options, callback)` is asynchronous: a worker task
   performs the request and the runner's app loop delivers the callback with the
   LVGL lock held. Options are `url`, `method`, `headers`, `body`, `timeout_ms`,

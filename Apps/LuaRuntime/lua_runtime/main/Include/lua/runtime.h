@@ -46,8 +46,11 @@ struct LuaRuntime;
  *
  * Version 7 exposes the runner's own toolbar as `tactility.ui.toolbar()`, so
  * scripts can add actions with `lvgl.toolbar.add_text_action/add_icon_action`.
+ *
+ * Version 8 adds `tactility.bundle` (typed key/value handles) and
+ * `tactility.preferences` (file-backed typed stores).
  */
-#define LUA_RUNTIME_API_VERSION 7
+#define LUA_RUNTIME_API_VERSION 8
 
 /**
  * @brief Create a Lua runtime with the standard library loaded.
