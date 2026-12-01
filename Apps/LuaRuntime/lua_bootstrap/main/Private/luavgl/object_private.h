@@ -65,6 +65,9 @@ void luavgl_add_event_methods(lua_State* state);
 /** Adds value()/text()/is_checked()/set_checked() to the object method table on top. */
 void luavgl_add_widget_methods(lua_State* state);
 
+/** Detaches every Files view's Lua callbacks. Called from luavgl_detach_all(). */
+void luavgl_delete_all_files(lua_State* state);
+
 /** Tile grid constructor and methods (tile_grid.cpp). */
 int luavgl_widget_tile_grid(lua_State* state);
 int luavgl_tile_grid_set_items(lua_State* state);

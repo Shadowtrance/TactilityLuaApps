@@ -1,6 +1,6 @@
 {
   "title": "Tactility Lua API",
-  "entry_count": 683,
+  "entry_count": 690,
   "modules": [
     {
       "name": "tactility.app",
@@ -2974,7 +2974,7 @@
           "group": "Widget methods",
           "description": "The current value of a slider, bar, dropdown or roller.\n\nOne method rather than one per widget: a script reading \"whatever this control is set\nto\" should not have to know which class it holds.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 680
+          "line": 879
         },
         {
           "id": "lvgl.Widget:text",
@@ -2985,7 +2985,7 @@
           "group": "Widget methods",
           "description": "The text of a label, checkbox, textarea, or a dropdown's selection.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 705
+          "line": 904
         },
         {
           "id": "lvgl.Widget:is_checked",
@@ -2996,7 +2996,7 @@
           "group": "Widget methods",
           "description": "State of a switch or checkbox.\n\nBoth use LV_STATE_CHECKED rather than a value, so this reads the state flag.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 737
+          "line": 936
         },
         {
           "id": "lvgl.Widget:set_checked",
@@ -3007,7 +3007,7 @@
           "group": "Widget methods",
           "description": "For switches and checkboxes. Returns the widget.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 751
+          "line": 950
         },
         {
           "id": "lvgl.Widget:set_items",
@@ -3139,7 +3139,7 @@
           "group": "Widget methods",
           "description": "/ `ta:set_cursor(position)` - the caret, as a 1-based character offset.\n\n1-based to match the rest of Lua (and this binding's dropdown/roller selections), so a\nscript can index the text with the same number it gets back.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 790
+          "line": 989
         },
         {
           "id": "lvgl.Widget:set_cursor",
@@ -3150,7 +3150,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 795
+          "line": 994
         },
         {
           "id": "lvgl.Widget:insert",
@@ -3161,7 +3161,7 @@
           "group": "Widget methods",
           "description": "Inserts at the cursor, as typing would. Returns the widget.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 806
+          "line": 1005
         },
         {
           "id": "lvgl.Widget:delete_char",
@@ -3172,7 +3172,7 @@
           "group": "Widget methods",
           "description": "Removes the character before the cursor. Returns the widget.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 815
+          "line": 1014
         },
         {
           "id": "lvgl.Widget:brightness",
@@ -3183,7 +3183,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 838
+          "line": 1037
         },
         {
           "id": "lvgl.Widget:led_on",
@@ -3194,7 +3194,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 843
+          "line": 1042
         },
         {
           "id": "lvgl.Widget:led_off",
@@ -3205,7 +3205,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 850
+          "line": 1049
         },
         {
           "id": "lvgl.Widget:led_toggle",
@@ -3216,7 +3216,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 857
+          "line": 1056
         },
         {
           "id": "lvgl.Widget:dimensions",
@@ -3227,7 +3227,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 968
+          "line": 1167
         },
         {
           "id": "lvgl.Widget:set_cell",
@@ -3238,7 +3238,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 976
+          "line": 1175
         },
         {
           "id": "lvgl.Widget:cell",
@@ -3249,7 +3249,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 993
+          "line": 1192
         },
         {
           "id": "lvgl.Widget:set_cell_ctrl",
@@ -3260,7 +3260,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1010
+          "line": 1209
         },
         {
           "id": "lvgl.Widget:clear_cell_ctrl",
@@ -3271,7 +3271,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1027
+          "line": 1226
         },
         {
           "id": "lvgl.Widget:has_cell_ctrl",
@@ -3282,7 +3282,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1044
+          "line": 1243
         },
         {
           "id": "lvgl.Widget:select_cell",
@@ -3293,7 +3293,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1062
+          "line": 1261
         },
         {
           "id": "lvgl.Widget:selected_cell",
@@ -3304,7 +3304,7 @@
           "group": "Widget methods",
           "description": "Returns the selected cell as two 1-based numbers, or nothing when none is selected.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1079
+          "line": 1278
         },
         {
           "id": "lvgl.Widget:add_section",
@@ -3315,7 +3315,7 @@
           "group": "Widget methods",
           "description": "A coloured range. Returns its handle.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1106
+          "line": 1305
         },
         {
           "id": "lvgl.Widget:set_section_range",
@@ -3326,7 +3326,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1118
+          "line": 1317
         },
         {
           "id": "lvgl.Widget:set_section_style",
@@ -3337,7 +3337,7 @@
           "group": "Widget methods",
           "description": "; part is `lvgl.PART.MAIN/INDICATOR/ITEMS`.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1134
+          "line": 1333
         },
         {
           "id": "lvgl.Widget:add_series",
@@ -3348,7 +3348,7 @@
           "group": "Widget methods",
           "description": "Returns a handle to pass to the chart methods.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1169
+          "line": 1368
         },
         {
           "id": "lvgl.Widget:remove_series",
@@ -3359,7 +3359,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1178
+          "line": 1377
         },
         {
           "id": "lvgl.Widget:set_values",
@@ -3370,7 +3370,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1187
+          "line": 1386
         },
         {
           "id": "lvgl.Widget:next_value",
@@ -3381,7 +3381,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1223
+          "line": 1422
         },
         {
           "id": "lvgl.Widget:set_all_values",
@@ -3392,7 +3392,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1236
+          "line": 1435
         },
         {
           "id": "lvgl.Widget:set_series_color",
@@ -3403,7 +3403,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1249
+          "line": 1448
         },
         {
           "id": "lvgl.Widget:hide_series",
@@ -3414,7 +3414,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1260
+          "line": 1459
         },
         {
           "id": "lvgl.Widget:refresh",
@@ -3425,7 +3425,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1271
+          "line": 1470
         },
         {
           "id": "lvgl.Widget:today",
@@ -3436,7 +3436,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1290
+          "line": 1489
         },
         {
           "id": "lvgl.Widget:shown",
@@ -3447,7 +3447,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1297
+          "line": 1496
         },
         {
           "id": "lvgl.Widget:pressed",
@@ -3458,7 +3458,7 @@
           "group": "Widget methods",
           "description": "The clicked day, or nil. Set `on(VALUE_CHANGED)` and read it from the handler.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1305
+          "line": 1504
         },
         {
           "id": "lvgl.Widget:textarea",
@@ -3469,7 +3469,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1320
+          "line": 1519
         },
         {
           "id": "lvgl.Widget:set_textarea",
@@ -3480,7 +3480,7 @@
           "group": "Widget methods",
           "description": "Binds the keyboard to a field.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1334
+          "line": 1533
         },
         {
           "id": "lvgl.Widget:keyboard_mode",
@@ -3491,7 +3491,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1351
+          "line": 1550
         },
         {
           "id": "lvgl.Widget:keyboard_popovers",
@@ -3502,7 +3502,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1355
+          "line": 1554
         },
         {
           "id": "lvgl.Widget:set_image_src",
@@ -3513,7 +3513,7 @@
           "group": "Widget methods",
           "description": "; left/right may be nil.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1381
+          "line": 1580
         },
         {
           "id": "lvgl.Widget:set_image_state",
@@ -3524,7 +3524,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1397
+          "line": 1596
         },
         {
           "id": "lvgl.Widget:button_text",
@@ -3535,7 +3535,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1408
+          "line": 1607
         },
         {
           "id": "lvgl.Widget:selected_button",
@@ -3546,7 +3546,7 @@
           "group": "Widget methods",
           "description": "Returns the selected button as a 1-based number, or nil.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1426
+          "line": 1625
         },
         {
           "id": "lvgl.Widget:select_button",
@@ -3557,7 +3557,7 @@
           "group": "Widget methods",
           "description": "; nil or 0 clears the selection.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1440
+          "line": 1639
         },
         {
           "id": "lvgl.Widget:set_button_ctrl",
@@ -3568,7 +3568,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1455
+          "line": 1654
         },
         {
           "id": "lvgl.Widget:clear_button_ctrl",
@@ -3579,7 +3579,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1472
+          "line": 1671
         },
         {
           "id": "lvgl.Widget:has_button_ctrl",
@@ -3590,7 +3590,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1489
+          "line": 1688
         },
         {
           "id": "lvgl.Widget:set_button_width",
@@ -3601,7 +3601,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1507
+          "line": 1706
         },
         {
           "id": "lvgl.Widget:add_tab",
@@ -3612,7 +3612,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1697
+          "line": 1896
         },
         {
           "id": "lvgl.Widget:set_tab_text",
@@ -3623,7 +3623,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1705
+          "line": 1904
         },
         {
           "id": "lvgl.Widget:active",
@@ -3634,7 +3634,7 @@
           "group": "Widget methods",
           "description": "The active tab as a 1-based number, or nil when the tabview has no tabs.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1548
+          "line": 1747
         },
         {
           "id": "lvgl.Widget:set_active",
@@ -3645,7 +3645,7 @@
           "group": "Widget methods",
           "description": "; 1-based, like every other Lua index here.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1561
+          "line": 1760
         },
         {
           "id": "lvgl.Widget:tab_count",
@@ -3656,7 +3656,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1575
+          "line": 1774
         },
         {
           "id": "lvgl.Widget:tab_button",
@@ -3667,7 +3667,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1583
+          "line": 1782
         },
         {
           "id": "lvgl.Widget:content",
@@ -3678,7 +3678,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1600
+          "line": 1799
         },
         {
           "id": "lvgl.Widget:tab_bar",
@@ -3689,7 +3689,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1606
+          "line": 1805
         },
         {
           "id": "lvgl.Widget:add_tab_with_icon",
@@ -3700,7 +3700,7 @@
           "group": "Widget methods",
           "description": "`icon` is a `lvgl.ICON.*` glyph.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1631
+          "line": 1830
         },
         {
           "id": "lvgl.Widget:set_tab_badge",
@@ -3711,7 +3711,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1648
+          "line": 1847
         },
         {
           "id": "lvgl.Widget:set_tab_hidden",
@@ -3722,7 +3722,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1655
+          "line": 1854
         },
         {
           "id": "lvgl.Widget:set_mode",
@@ -3733,7 +3733,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1662
+          "line": 1861
         },
         {
           "id": "lvgl.Widget:set_selected",
@@ -3744,7 +3744,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1675
+          "line": 1874
         },
         {
           "id": "lvgl.Widget:selected",
@@ -3755,7 +3755,7 @@
           "group": "Widget methods",
           "description": "The selected tab as a 1-based number, or nil when there are no tabs.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1683
+          "line": 1882
         },
         {
           "id": "lvgl.Widget:set_text",
@@ -3766,7 +3766,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1715
+          "line": 1914
         },
         {
           "id": "lvgl.Widget:set_level",
@@ -3777,7 +3777,73 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1722
+          "line": 1921
+        },
+        {
+          "id": "lvgl.Widget:set_path",
+          "name": "set_path",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:set_path(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 531
+        },
+        {
+          "id": "lvgl.Widget:reload",
+          "name": "reload",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:reload(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 539
+        },
+        {
+          "id": "lvgl.Widget:path",
+          "name": "path",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:path(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 543
+        },
+        {
+          "id": "lvgl.Widget:is_loading",
+          "name": "is_loading",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:is_loading(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 548
+        },
+        {
+          "id": "lvgl.Widget:entry_count",
+          "name": "entry_count",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:entry_count(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 553
+        },
+        {
+          "id": "lvgl.Widget:has_entry",
+          "name": "has_entry",
+          "owner": "lvgl.Widget",
+          "kind": "method",
+          "signature": "lvgl.Widget:has_entry(...)",
+          "group": "Widget methods",
+          "description": "",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 561
         },
         {
           "id": "lvgl.Widget:set_points",
@@ -3788,7 +3854,7 @@
           "group": "Widget methods",
           "description": "`line:set_points{ x1, y1, x2, y2, ... }` - coordinates relative to the line object.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 906
+          "line": 1105
         },
         {
           "id": "lvgl.Widget:add_tile",
@@ -3799,7 +3865,7 @@
           "group": "Widget methods",
           "description": "0-based coordinates, like `grid_cell()`.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1738
+          "line": 1937
         },
         {
           "id": "lvgl.Widget:set_tile",
@@ -3810,7 +3876,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1753
+          "line": 1952
         },
         {
           "id": "lvgl.Widget:goto_tile",
@@ -3821,7 +3887,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1764
+          "line": 1963
         },
         {
           "id": "lvgl.Widget:active_tile",
@@ -3832,7 +3898,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 1779
+          "line": 1978
         },
         {
           "id": "lvgl.Widget:add_text",
@@ -3843,7 +3909,7 @@
           "group": "Widget methods",
           "description": "A full-width section header. Returns the new label.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 485
+          "line": 684
         },
         {
           "id": "lvgl.Widget:grid",
@@ -3854,7 +3920,7 @@
           "group": "Widget methods",
           "description": "Makes the object a grid.\n\nBoth arrays are copied into one heap block because LVGL keeps the pointers, not a\ncopy; an LV_EVENT_DELETE callback frees the block with the widget. Omitting `rows`\n(or `columns`) creates a sub-grid on that axis, matching `lv_obj_set_grid_dsc_array`.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 588
+          "line": 787
         },
         {
           "id": "lvgl.Widget:grid_align",
@@ -3865,7 +3931,7 @@
           "group": "Widget methods",
           "description": "How fixed tracks are packed.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 641
+          "line": 840
         },
         {
           "id": "lvgl.Widget:grid_cell",
@@ -3876,7 +3942,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 655
+          "line": 854
         },
         {
           "id": "lvgl.Widget:add_button",
@@ -3887,7 +3953,7 @@
           "group": "Widget methods",
           "description": "A full-width button. Returns the new button.\n\nThe Lua order puts the text first because it is the required argument. `icon` is an\n`lvgl.SYMBOL` value; its string is pinned because LVGL keeps the pointer.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 499
+          "line": 698
         },
         {
           "id": "lvgl.Widget:hide_last_divider",
@@ -3898,7 +3964,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 515
+          "line": 714
         },
         {
           "id": "lvgl.Widget:set_page_count",
@@ -3909,7 +3975,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 523
+          "line": 722
         },
         {
           "id": "lvgl.Widget:set_page",
@@ -3920,7 +3986,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 531
+          "line": 730
         },
         {
           "id": "lvgl.Widget:set_vertical",
@@ -3931,7 +3997,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 539
+          "line": 738
         },
         {
           "id": "lvgl.Widget:set_step_count",
@@ -3942,7 +4008,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 548
+          "line": 747
         },
         {
           "id": "lvgl.Widget:set_finished_count",
@@ -3953,7 +4019,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 556
+          "line": 755
         },
         {
           "id": "lvgl.Slider",
@@ -3964,7 +4030,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 46
+          "line": 48
         },
         {
           "id": "lvgl.Switch",
@@ -3975,7 +4041,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 50
+          "line": 52
         },
         {
           "id": "lvgl.Checkbox",
@@ -3986,7 +4052,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 54
+          "line": 56
         },
         {
           "id": "lvgl.Bar",
@@ -3997,7 +4063,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 58
+          "line": 60
         },
         {
           "id": "lvgl.Arc",
@@ -4008,7 +4074,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 368
+          "line": 567
         },
         {
           "id": "lvgl.Spinbox",
@@ -4019,7 +4085,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 375
+          "line": 574
         },
         {
           "id": "lvgl.Dropdown",
@@ -4030,7 +4096,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 62
+          "line": 64
         },
         {
           "id": "lvgl.Roller",
@@ -4041,7 +4107,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 66
+          "line": 68
         },
         {
           "id": "lvgl.TextArea",
@@ -4052,7 +4118,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 70
+          "line": 72
         },
         {
           "id": "lvgl.Line",
@@ -4063,7 +4129,7 @@
           "group": "Constructors",
           "description": "Tagged because the line class is not exported; `line:set_points` checks the tag.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 316
+          "line": 319
         },
         {
           "id": "lvgl.Image",
@@ -4074,7 +4140,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 74
+          "line": 76
         },
         {
           "id": "lvgl.Spinner",
@@ -4085,7 +4151,7 @@
           "group": "Constructors",
           "description": "Tactility's spinner, not LVGL's.\n\n`LV_USE_SPINNER` is off in the ESP32 sdkconfig - widget availability is per-target, and\nthe simulator's lv_conf.h is not the firmware's - so lv_spinner_create() does not exist\nthere. `lvgl-module` provides a portable one and already exports it.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 85
+          "line": 87
         },
         {
           "id": "lvgl.LED",
@@ -4096,7 +4162,7 @@
           "group": "Constructors",
           "description": "Applies `on` before the other LED properties.\n\n`lv_led_on()` resets the brightness to maximum, so a `brightness` applied first would\nbe overwritten. Turning the LED on first and then adjusting the brightness gives the\nresult the property table reads like, whatever order Lua iterates it in.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 98
+          "line": 100
         },
         {
           "id": "lvgl.Table",
@@ -4107,7 +4173,7 @@
           "group": "Constructors",
           "description": "Applies `rows` and `columns` before the rest of the table's properties.\n\nLVGL sizes its cell storage from the counts; a `column_widths` or `selected_cell`\napplied first would be clipped. Lua table iteration order is not defined, so the order\ncannot be left to the dispatcher.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 130
+          "line": 132
         },
         {
           "id": "lvgl.Scale",
@@ -4118,7 +4184,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 160
+          "line": 162
         },
         {
           "id": "lvgl.ImageButton",
@@ -4129,7 +4195,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 164
+          "line": 166
         },
         {
           "id": "lvgl.Chart",
@@ -4140,7 +4206,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 168
+          "line": 170
         },
         {
           "id": "lvgl.Calendar",
@@ -4151,7 +4217,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 172
+          "line": 174
         },
         {
           "id": "lvgl.Keyboard",
@@ -4162,7 +4228,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 176
+          "line": 178
         },
         {
           "id": "lvgl.ButtonMatrix",
@@ -4173,7 +4239,7 @@
           "group": "Constructors",
           "description": "Applies `map` before the rest of the matrix's properties.\n\n`ctrl_map`, `selected_button` and `one_checked` all refer to buttons that only exist\nonce the map is set. Lua table iteration order is not defined, so the constructor sets\nthe map first and then applies everything else.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 187
+          "line": 189
         },
         {
           "id": "lvgl.Tabview",
@@ -4184,7 +4250,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 214
+          "line": 216
         },
         {
           "id": "lvgl.Tileview",
@@ -4195,7 +4261,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 218
+          "line": 220
         },
         {
           "id": "lvgl.Tabs",
@@ -4206,7 +4272,7 @@
           "group": "Constructors",
           "description": "Material 3 tabs: the bar only; the app swaps the pane itself on VALUE_CHANGED.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 324
+          "line": 327
         },
         {
           "id": "lvgl.TileGrid",
@@ -4239,7 +4305,18 @@
           "group": "Constructors",
           "description": "One line of small status text with a theme-coloured dot.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 342
+          "line": 345
+        },
+        {
+          "id": "lvgl.Files",
+          "name": "Files",
+          "owner": "lvgl",
+          "kind": "constructor",
+          "signature": "lvgl.Files{...}",
+          "group": "Constructors",
+          "description": "A paged directory view, bound to the firmware's `lvgl_files` widget.",
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 462
         },
         {
           "id": "lvgl.Card",
@@ -4250,7 +4327,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 310
+          "line": 313
         },
         {
           "id": "lvgl.Badge",
@@ -4261,7 +4338,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 382
+          "line": 581
         },
         {
           "id": "lvgl.Chip",
@@ -4272,7 +4349,7 @@
           "group": "Constructors",
           "description": "A chip plus the label its theme expects. The class does not create one, because C apps\nadd their own with `lv_label_create()`.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 412
+          "line": 611
         },
         {
           "id": "lvgl.SliderBox",
@@ -4283,7 +4360,7 @@
           "group": "Constructors",
           "description": "The range and step are baked into the slider box when it is created, so they are\npositional arguments rather than properties.",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 430
+          "line": 629
         },
         {
           "id": "lvgl.List",
@@ -4294,7 +4371,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 455
+          "line": 654
         },
         {
           "id": "lvgl.PageIndicator",
@@ -4305,7 +4382,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 464
+          "line": 663
         },
         {
           "id": "lvgl.StepIndicator",
@@ -4316,7 +4393,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 473
+          "line": 672
         },
         {
           "id": "lvgl.IconButton",
@@ -4327,7 +4404,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 392
+          "line": 591
         },
         {
           "id": "lvgl.TextButton",
@@ -4338,7 +4415,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 387
+          "line": 586
         },
         {
           "id": "lvgl.ALIGN.DEFAULT",

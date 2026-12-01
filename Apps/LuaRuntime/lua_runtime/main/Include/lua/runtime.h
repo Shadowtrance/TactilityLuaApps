@@ -51,8 +51,10 @@ struct LuaRuntime;
  * `tactility.preferences` (file-backed typed stores).
  *
  * Version 9 adds `tactility.pwm` and `tactility.led_strip` handles.
+ *
+ * Version 10 adds the `lvgl.Files` widget binding (paged directory view).
  */
-#define LUA_RUNTIME_API_VERSION 9
+#define LUA_RUNTIME_API_VERSION 10
 
 /**
  * @brief Create a Lua runtime with the standard library loaded.

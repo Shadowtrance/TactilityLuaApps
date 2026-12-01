@@ -64,7 +64,14 @@ Status: partially implemented (2026-11-21)
   returns a handle with `length`, `set(index, r, g, b, brightness?)`,
   `fill(first, count, r, g, b, brightness?)`, `set_brightness`, `show`, `clear`
   and `release`. `tests/pwm_led_strip.lua` covers the no-device paths and the
-  happy path where a device exists.
+  happy path where a device exists (verified on a LilyGO T-Embed CC1101 Plus,
+  which has PWM and an 8-LED strip).
+- `lvgl.Files` wraps the firmware's paged directory view: constructor options
+  `path`, `swipe_navigation`, `page`, `on_clicked(name, kind)`,
+  `on_long_pressed(name, kind)`, `on_loaded(path, ok)` and `on_page_changed()`;
+  methods `set_path(path, first_page?, select_first?)`, `reload`, `path`,
+  `is_loading`, `entry_count` and `has_entry`. Callbacks are detached when the
+  runtime closes. `assets/examples/files.lua` is a small browser.
 - `tactility.http.request(options, callback)` is asynchronous: a worker task
   performs the request and the runner's app loop delivers the callback with the
   LVGL lock held. Options are `url`, `method`, `headers`, `body`, `timeout_ms`,

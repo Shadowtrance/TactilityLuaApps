@@ -5,6 +5,7 @@
 #include <lvgl/widgets/card.h>
 #include <lvgl/widgets/chip.h>
 #include <lvgl/widgets/icon_button.h>
+#include <lvgl/widgets/files.h>
 #include <lvgl/widgets/list.h>
 #include <lvgl/widgets/page_indicator.h>
 #include <lvgl/widgets/sliderbox.h>
@@ -17,6 +18,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <initializer_list>
+#include <new>
 
 extern "C" {
 #include <lauxlib.h>
@@ -238,6 +240,7 @@ char SPINBOX_TAG;
 char TABS_TAG;
 char STATUSLINE_TAG;
 char LINE_TAG;
+char FILES_TAG;
 
 /** Raises unless the widget carries `tag`, then returns it. */
 lv_obj_t* check_tagged_widget(lua_State* state, int index, const void* tag, const char* name) {
@@ -363,6 +366,202 @@ int widget_statusline(lua_State* state) {
     }
 
     return finish_widget(state, statusline, args, { "text", "level" });
+}
+
+/** State shared by a Files view's Lua callbacks, kept until the widget is deleted. */
+struct FilesBinding {
+    lua_State* state;
+    int clicked = LUA_NOREF;
+    int long_pressed = LUA_NOREF;
+    int loaded = LUA_NOREF;
+    int page_changed = LUA_NOREF;
+    FilesBinding* next = nullptr;
+};
+
+FilesBinding* files_bindings = nullptr;
+
+int files_read_callback(lua_State* state, int table_index, const char* name) {
+    lua_getfield(state, table_index, name);
+    int reference = LUA_NOREF;
+    if (lua_isfunction(state, -1)) {
+        lua_pushvalue(state, -1);
+        reference = luaL_ref(state, LUA_REGISTRYINDEX);
+    }
+    lua_pop(state, 1);
+    return reference;
+}
+
+void files_unref_callbacks(FilesBinding* binding) {
+    lua_State* state = binding->state;
+    if (state == nullptr) {
+        return;
+    }
+    for (int* reference : { &binding->clicked, &binding->long_pressed, &binding->loaded, &binding->page_changed }) {
+        if (*reference != LUA_NOREF) {
+            luaL_unref(state, LUA_REGISTRYINDEX, *reference);
+            *reference = LUA_NOREF;
+        }
+    }
+}
+
+void files_call_entry(FilesBinding* binding, int reference, const struct dirent* entry, uint32_t kind) {
+    if (reference == LUA_NOREF) {
+        return;
+    }
+    lua_State* state = binding->state;
+    lua_rawgeti(state, LUA_REGISTRYINDEX, reference);
+    lua_pushstring(state, entry->d_name);
+    lua_pushinteger(state, kind);
+    lua_pcall(state, 2, 0, 0);
+}
+
+void files_on_clicked(lv_obj_t*, const struct dirent* entry, uint32_t kind, void* user_data) {
+    files_call_entry(static_cast<FilesBinding*>(user_data), static_cast<FilesBinding*>(user_data)->clicked, entry, kind);
+}
+
+void files_on_long_pressed(lv_obj_t*, const struct dirent* entry, uint32_t kind, void* user_data) {
+    auto* binding = static_cast<FilesBinding*>(user_data);
+    files_call_entry(binding, binding->long_pressed, entry, kind);
+}
+
+void files_on_loaded(lv_obj_t*, const char* path, error_t error, void* user_data) {
+    auto* binding = static_cast<FilesBinding*>(user_data);
+    if (binding->loaded == LUA_NOREF) {
+        return;
+    }
+    lua_State* state = binding->state;
+    lua_rawgeti(state, LUA_REGISTRYINDEX, binding->loaded);
+    lua_pushstring(state, path);
+    lua_pushboolean(state, error == ERROR_NONE);
+    lua_pcall(state, 2, 0, 0);
+}
+
+void files_on_page_changed(lv_obj_t*, void* user_data) {
+    auto* binding = static_cast<FilesBinding*>(user_data);
+    if (binding->page_changed == LUA_NOREF) {
+        return;
+    }
+    lua_State* state = binding->state;
+    lua_rawgeti(state, LUA_REGISTRYINDEX, binding->page_changed);
+    lua_pcall(state, 0, 0, 0);
+}
+
+void files_on_delete(lv_event_t* event) {
+    auto* binding = static_cast<FilesBinding*>(lv_event_get_user_data(event));
+    files_unref_callbacks(binding);
+    for (FilesBinding** link = &files_bindings; *link != nullptr; link = &(*link)->next) {
+        if (*link == binding) {
+            *link = binding->next;
+            break;
+        }
+    }
+    delete binding;
+}
+
+/** A paged directory view, bound to the firmware's `lvgl_files` widget. */
+int widget_files(lua_State* state) {
+    const auto args = luavgl_parse_constructor_args(state);
+
+    auto* binding = new (std::nothrow) FilesBinding { .state = state };
+    if (binding == nullptr) {
+        return luaL_error(state, "files: out of memory");
+    }
+
+    LvglFilesConfig config {};
+    if (args.properties_index != 0) {
+        lua_getfield(state, args.properties_index, "swipe_navigation");
+        config.swipe_navigation = lua_toboolean(state, -1) != 0;
+        lua_pop(state, 1);
+
+        lua_getfield(state, args.properties_index, "page");
+        if (lua_isinteger(state, -1)) {
+            config.page = static_cast<uint32_t>(lua_tointeger(state, -1));
+        }
+        lua_pop(state, 1);
+
+        binding->clicked = files_read_callback(state, args.properties_index, "on_clicked");
+        binding->long_pressed = files_read_callback(state, args.properties_index, "on_long_pressed");
+        binding->loaded = files_read_callback(state, args.properties_index, "on_loaded");
+        binding->page_changed = files_read_callback(state, args.properties_index, "on_page_changed");
+    }
+
+    config.callbacks.on_clicked = files_on_clicked;
+    config.callbacks.on_long_pressed = files_on_long_pressed;
+    config.callbacks.on_loaded = files_on_loaded;
+    config.callbacks.on_page_changed = files_on_page_changed;
+    config.callbacks.user_data = binding;
+
+    auto* files = lvgl_files_create(args.parent, &config);
+    if (files == nullptr) {
+        files_unref_callbacks(binding);
+        delete binding;
+        return luaL_error(state, "files: out of memory");
+    }
+    lv_obj_set_user_data(files, &FILES_TAG);
+    lv_obj_add_event_cb(files, files_on_delete, LV_EVENT_DELETE, binding);
+    binding->next = files_bindings;
+    files_bindings = binding;
+
+    if (args.properties_index != 0) {
+        lua_getfield(state, args.properties_index, "path");
+        if (lua_isstring(state, -1)) {
+            lvgl_files_set_path(files, lua_tostring(state, -1), true, false);
+        }
+        lua_pop(state, 1);
+    }
+
+    return finish_widget(
+        state,
+        files,
+        args,
+        { "path", "swipe_navigation", "page", "on_clicked", "on_long_pressed", "on_loaded", "on_page_changed" }
+    );
+}
+
+int push_error(lua_State* state, error_t error) {
+    if (error == ERROR_NONE) {
+        lua_pushboolean(state, 1);
+        return 1;
+    }
+    lua_pushnil(state);
+    lua_pushstring(state, error_to_string(error));
+    return 2;
+}
+
+int files_set_path(lua_State* state) {
+    auto* files = check_tagged_widget(state, 1, &FILES_TAG, "files");
+    const char* path = luaL_checkstring(state, 2);
+    const bool first_page = lua_gettop(state) < 3 || lua_toboolean(state, 3) != 0;
+    const bool select_first = lua_gettop(state) >= 4 && lua_toboolean(state, 4) != 0;
+    return push_error(state, lvgl_files_set_path(files, path, first_page, select_first));
+}
+
+int files_reload(lua_State* state) {
+    return push_error(state, lvgl_files_reload(check_tagged_widget(state, 1, &FILES_TAG, "files")));
+}
+
+int files_path(lua_State* state) {
+    lua_pushstring(state, lvgl_files_get_path(check_tagged_widget(state, 1, &FILES_TAG, "files")));
+    return 1;
+}
+
+int files_is_loading(lua_State* state) {
+    lua_pushboolean(state, lvgl_files_is_loading(check_tagged_widget(state, 1, &FILES_TAG, "files")));
+    return 1;
+}
+
+int files_entry_count(lua_State* state) {
+    lua_pushinteger(
+        state,
+        lvgl_files_get_entry_count(check_tagged_widget(state, 1, &FILES_TAG, "files"))
+    );
+    return 1;
+}
+
+int files_has_entry(lua_State* state) {
+    auto* files = check_tagged_widget(state, 1, &FILES_TAG, "files");
+    lua_pushboolean(state, lvgl_files_find_entry(files, luaL_checkstring(state, 2), nullptr, nullptr));
+    return 1;
 }
 
 int widget_arc(lua_State* state) {
@@ -1864,6 +2063,12 @@ const luaL_Reg widget_methods[] = {
     { "selected", tabs_selected },
     { "set_text", statusline_set_text },
     { "set_level", statusline_set_level },
+    { "set_path", files_set_path },
+    { "reload", files_reload },
+    { "path", files_path },
+    { "is_loading", files_is_loading },
+    { "entry_count", files_entry_count },
+    { "has_entry", files_has_entry },
     { "set_points", line_set_points },
     { "add_tile", tileview_add_tile },
     { "set_tile", tileview_set_tile },
@@ -1910,6 +2115,7 @@ const luaL_Reg widget_constructors[] = {
     { "TileGrid", luavgl_widget_tile_grid },
     { "PathBar", luavgl_widget_path_bar },
     { "Statusline", widget_statusline },
+    { "Files", widget_files },
     { "Card", widget_card },
     { "Badge", widget_badge },
     { "Chip", widget_chip },
@@ -1977,6 +2183,15 @@ const char* luavgl_lvgl_path(lua_State* state, int index) {
 
 void luavgl_add_widget_methods(lua_State* state) {
     luaL_setfuncs(state, widget_methods, 0);
+}
+
+void luavgl_delete_all_files(lua_State* state) {
+    for (FilesBinding* binding = files_bindings; binding != nullptr; binding = binding->next) {
+        if (binding->state == state) {
+            files_unref_callbacks(binding);
+            binding->state = nullptr;
+        }
+    }
 }
 
 void luavgl_open_widgets(lua_State* state) {

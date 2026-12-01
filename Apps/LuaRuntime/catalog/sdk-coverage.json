@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T14:38:39",
+  "generated_at": "2026-12-01T15:01:05",
   "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
   "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
@@ -10970,6 +10970,62 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lvgl_files_create",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_find_entry",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_get_entry_count",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_get_path",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_is_loading",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_reload",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_files_set_path",
+      "status": "bound",
+      "header": "lvgl/widgets/files.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lvgl_get_shared_icon_default_font",
       "status": "bound",
       "header": "lvgl/fonts.h",
@@ -13482,14 +13538,6 @@
     },
     {
       "module": "lvgl-module",
-      "name": "lvgl_files_create",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
       "name": "lvgl_files_entry_is_directory",
       "status": "unbound",
       "header": "lvgl/widgets/files.h",
@@ -13506,14 +13554,6 @@
     },
     {
       "module": "lvgl-module",
-      "name": "lvgl_files_find_entry",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
       "name": "lvgl_files_find_tile",
       "status": "unbound",
       "header": "lvgl/widgets/files.h",
@@ -13522,47 +13562,7 @@
     },
     {
       "module": "lvgl-module",
-      "name": "lvgl_files_get_entry_count",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
-      "name": "lvgl_files_get_path",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
       "name": "lvgl_files_get_tile_grid",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
-      "name": "lvgl_files_is_loading",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
-      "name": "lvgl_files_reload",
-      "status": "unbound",
-      "header": "lvgl/widgets/files.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "lvgl-module",
-      "name": "lvgl_files_set_path",
       "status": "unbound",
       "header": "lvgl/widgets/files.h",
       "source": "export",
