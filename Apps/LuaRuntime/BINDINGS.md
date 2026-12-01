@@ -56,6 +56,15 @@ Status: partially implemented (2026-11-21)
   `close()`. Changes persist on `close` (or garbage collection). Values use the
   same bool/int32/int64/string mapping as bundles.
   Both are covered by `tests/bundle_preferences.lua`.
+- `tactility.pwm` is hand-written on the kernel PWM API: `get(name?)` returns a
+  handle with `set_period`/`get_period`, `set_frequency`, `set_duty`/`get_duty`,
+  `set_duty_percent`, `set_inverted`/`is_inverted`, `enable`/`disable`/`is_enabled`
+  and `release`. Handles take a device reference and release it on GC.
+- `tactility.led_strip` is hand-written on the kernel LED strip API: `get(name?)`
+  returns a handle with `length`, `set(index, r, g, b, brightness?)`,
+  `fill(first, count, r, g, b, brightness?)`, `set_brightness`, `show`, `clear`
+  and `release`. `tests/pwm_led_strip.lua` covers the no-device paths and the
+  happy path where a device exists.
 - `tactility.http.request(options, callback)` is asynchronous: a worker task
   performs the request and the runner's app loop delivers the callback with the
   LVGL lock held. Options are `url`, `method`, `headers`, `body`, `timeout_ms`,

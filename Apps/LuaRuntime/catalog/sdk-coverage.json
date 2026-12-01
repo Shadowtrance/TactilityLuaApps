@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T14:17:41",
+  "generated_at": "2026-12-01T14:38:39",
   "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
   "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
@@ -26,7 +26,23 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "LED_STRIP_TYPE",
+      "status": "bound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "POWER_SUPPLY_TYPE",
+      "status": "bound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "PWM_TYPE",
       "status": "bound",
       "header": "",
       "source": "export",
@@ -482,6 +498,70 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "led_strip_clear",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_fill_led_range_color",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_fill_led_range_color_and_brightness",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_get_length",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_set_brightness",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_set_single_led_color",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_set_single_led_color_and_brightness",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "led_strip_show",
+      "status": "bound",
+      "header": "tactility/drivers/led_strip.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "memory_external_free",
       "status": "bound",
       "header": "tactility/memory.h",
@@ -717,6 +797,78 @@
       "name": "preferences_put_string",
       "status": "bound",
       "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_disable",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_enable",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_get_duty",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_get_period",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_is_enabled",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_is_inverted",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_set_duty",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_set_inverted",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "pwm_set_period",
+      "status": "bound",
+      "header": "tactility/drivers/pwm.h",
       "source": "export",
       "note": ""
     },
@@ -1242,14 +1394,6 @@
     },
     {
       "module": "TactilityKernel",
-      "name": "LED_STRIP_TYPE",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
       "name": "MEMORY_POLICY_DEFAULT",
       "status": "unbound",
       "header": "",
@@ -1267,14 +1411,6 @@
     {
       "module": "TactilityKernel",
       "name": "POINTER_TYPE",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "PWM_TYPE",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -3010,46 +3146,6 @@
     },
     {
       "module": "TactilityKernel",
-      "name": "led_strip_clear",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_fill_led_range_color",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_fill_led_range_color_and_brightness",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_get_length",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_set_brightness",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
       "name": "led_strip_set_led_range_color",
       "status": "unbound",
       "header": "tactility/drivers/led_strip.h",
@@ -3059,30 +3155,6 @@
     {
       "module": "TactilityKernel",
       "name": "led_strip_set_led_range_color_and_brightness",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_set_single_led_color",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_set_single_led_color_and_brightness",
-      "status": "unbound",
-      "header": "tactility/drivers/led_strip.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "led_strip_show",
       "status": "unbound",
       "header": "tactility/drivers/led_strip.h",
       "source": "export",
@@ -3509,78 +3581,6 @@
       "name": "properties_file_set",
       "status": "unbound",
       "header": "tactility/properties_file.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_disable",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_enable",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_get_duty",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_get_period",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_is_enabled",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_is_inverted",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_set_duty",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_set_inverted",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "TactilityKernel",
-      "name": "pwm_set_period",
-      "status": "unbound",
-      "header": "tactility/drivers/pwm.h",
       "source": "export",
       "note": ""
     },

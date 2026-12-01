@@ -49,8 +49,10 @@ struct LuaRuntime;
  *
  * Version 8 adds `tactility.bundle` (typed key/value handles) and
  * `tactility.preferences` (file-backed typed stores).
+ *
+ * Version 9 adds `tactility.pwm` and `tactility.led_strip` handles.
  */
-#define LUA_RUNTIME_API_VERSION 8
+#define LUA_RUNTIME_API_VERSION 9
 
 /**
  * @brief Create a Lua runtime with the standard library loaded.

@@ -141,7 +141,8 @@ test that proves it.
 | [x] | `i2c` | generated (`i2c.toml`) + custom | `tests/i2c.lua`, `Lua I2C Scan` |
 | [x] | `notification` | hand-written | `tests/notification.lua`, `Lua Notifications` |
 | [x] | `uart` | generated (`uart.toml`) + custom | `tests/uart.lua` |
-| [ ] | `pwm` | — | |
+| [x] | `pwm` | hand-written; device handle with period/frequency/duty/duty percent, invert, enable | `tests/pwm_led_strip.lua` (skips when no PWM device) |
+| [x] | `led_strip` | hand-written; length/set/fill/brightness/show/clear | `tests/pwm_led_strip.lua` (skips when no strip) |
 | [x] | `adc` | generated (`adc.toml`) | `tests/adc.lua` |
 | [x] | `spi` | generated (`spi.toml`) + custom | `tests/spi.lua` |
 | [~] | `i2s` / audio | `tactility.audio` WAV playback via `audio_stream`; raw streams and MP3 decoder next | `tests/audio.lua` |
