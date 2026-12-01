@@ -1,76 +1,353 @@
 // SPDX-License-Identifier: Apache-2.0
 //
-// The whole packaged Lua app is this bootstrap. It asks app-module to load the Lua
-// runtime package's on-demand module (the module needs LVGL, so it can't load during
-// the boot scan), then resolves lua_app_main() from it and hands over the script path:
-// argv[0] when the Files app or the companion starts a loose script, or this package's
-// own lua/main.lua otherwise. No Lua or LVGL code lives here.
-//
-// Kept in C on purpose: the ESP app build renames main to app_main for C sources.
+// The Lua script runner. Every packaged Lua app carries this native ELF (named
+// lua_bootstrap in the package) plus lua/main.lua; the hidden lua.runner app uses the
+// same binary for loose scripts. The Lua interpreter and kernel bindings come from
+// the installed Lua Runtime module, which has no LVGL references and loads at boot.
+// This app loads after LVGL and owns the window, the Lua state and the luavgl bindings.
 
-#include <stdbool.h>
-#include <stdio.h>
-
+#include <app/event.h>
 #include <app/manager.h>
 #include <app/manifest.h>
 #include <app/paths.h>
 #include <app/scheduler.h>
 
-#include <tactility/error.h>
+#include <lvgl_window_manager/window_manager.h>
+
+#include <lua.h>
+#include <lua/bindings.h>
+#include <lua/runtime.h>
+
+#include <luavgl/bindings.h>
+
+#include <lvgl/lvgl.h>
+
+#include <tactility/check.h>
 #include <tactility/log.h>
-#include <tactility/module.h>
 #include <tactility/paths.h>
 
-#define LUA_RUNTIME_PACKAGE_ID "tactility.luaruntime"
+#include <lvgl.h>
+#include <lvgl/widgets/card.h>
+#include <lvgl/widgets/toolbar.h>
 
-typedef error_t (*LuaAppMainFn)(const char* script_path);
+#include <stdbool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 // Exported by app-module; declared locally until the SDK is rebuilt from that firmware.
 extern error_t app_manager_get_app_id(AppInstanceId app_instance_id, char* buffer, size_t buffer_size);
-extern error_t app_module_load_package(const char* package_id);
 
-static bool packaged_script(char* out, size_t size) {
-    AppId app_id;
-    if (app_manager_get_app_id(app_scheduler_current_app_id(), app_id, sizeof(app_id)) != ERROR_NONE) {
+struct ScriptContext {
+    const char* path;
+    const char* name;
+    const char* script_arg;
+    /** Runtime API the script package asks for; see LUA_RUNTIME_API_VERSION. */
+    int required_api;
+    /** The app instance whose window owns this context; used by the close action. */
+    AppInstanceId app_instance_id;
+    struct LuaRuntime* runtime;
+    bool luavgl_open;
+};
+
+static int read_runtime_api(struct LuaRuntime* runtime) {
+    lua_State* state = (lua_State*)lua_runtime_get_state(runtime);
+    lua_getglobal(state, "_LUA_RUNTIME_API");
+    const int api = lua_isinteger(state, -1) ? (int)lua_tointeger(state, -1) : 0;
+    lua_pop(state, 1);
+    return api;
+}
+
+/** Reads `lua.runtime.api=` from a package's manifest; the runtime's own version is the floor. */
+static int read_required_api(const char* install_dir) {
+    char path[FILE_MAX_PATH_STRING_LENGTH];
+    const int written = snprintf(path, sizeof(path), "%s/manifest.properties", install_dir);
+    if (written <= 0 || (size_t)written >= sizeof(path)) {
+        return LUA_RUNTIME_API_VERSION;
+    }
+
+    FILE* file = fopen(path, "r");
+    if (file == NULL) {
+        return LUA_RUNTIME_API_VERSION;
+    }
+
+    const char* prefix = "lua.runtime.api=";
+    int required = LUA_RUNTIME_API_VERSION;
+    char line[256];
+    while (fgets(line, sizeof(line), file) != NULL) {
+        if (strncmp(line, prefix, strlen(prefix)) != 0) {
+            continue;
+        }
+
+        const int value = atoi(line + strlen(prefix));
+        if (value > required) {
+            required = value;
+        }
+        break;
+    }
+
+    fclose(file);
+    return required;
+}
+
+static bool call_optional(struct LuaRuntime* runtime, const char* name) {
+    if (!lua_runtime_has_function(runtime, name)) {
+        return true;
+    }
+
+    if (lua_runtime_call(runtime, name) != ERROR_NONE) {
+        LOG_E("LuaRunner", "%s failed: %s", name, lua_runtime_get_error(runtime));
         return false;
     }
 
-    char install_dir[FILE_MAX_PATH_STRING_LENGTH];
-    if (app_paths_get_install_directory(app_id, install_dir, sizeof(install_dir)) != ERROR_NONE) {
-        return false;
+    return true;
+}
+
+static void show_text(lv_obj_t* parent, const char* text, uint32_t color) {
+    lv_obj_t* card = lvgl_card_create(parent);
+    lv_obj_set_width(card, LV_PCT(100));
+    lv_obj_set_height(card, LV_SIZE_CONTENT);
+
+    lv_obj_t* label = lv_label_create(card);
+    lv_label_set_text(label, text);
+    lv_obj_set_width(label, LV_PCT(100));
+    lv_label_set_long_mode(label, LV_LABEL_LONG_MODE_WRAP);
+    lv_obj_set_style_text_align(label, LV_TEXT_ALIGN_LEFT, 0);
+    lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
+}
+
+/** The toolbar's close action, which the window manager's default doesn't handle. */
+static void on_close(lv_event_t* event) {
+    struct ScriptContext* context = (struct ScriptContext*)lv_event_get_user_data(event);
+    app_event_emit_close(context->app_instance_id);
+}
+
+static void create_widgets(lv_obj_t* parent, void* user_data) {
+    struct ScriptContext* context = (struct ScriptContext*)user_data;
+
+    lv_obj_set_flex_flow(parent, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(parent, 0, 0);
+    lv_obj_set_style_pad_row(parent, 0, 0);
+
+    lv_obj_t* toolbar = lvgl_toolbar_create(parent, context->name);
+    lvgl_toolbar_set_nav_action(toolbar, LV_SYMBOL_CLOSE, on_close, context);
+    luavgl_set_toolbar(toolbar);
+
+    lv_obj_t* content = lv_obj_create(parent);
+    lv_obj_set_width(content, LV_PCT(100));
+    lv_obj_set_flex_grow(content, 1);
+    // Padding and the row gap come from the theme's container style, so the
+    // content follows the user's spacing setting. Only the surface is removed,
+    // leaving the window's own background.
+    lv_obj_set_style_border_width(content, 0, 0);
+    lv_obj_set_style_radius(content, 0, 0);
+    lv_obj_set_style_bg_opa(content, LV_OPA_TRANSP, 0);
+    lv_obj_set_flex_flow(content, LV_FLEX_FLOW_COLUMN);
+
+    if (context->path == NULL) {
+        show_text(content, "No script found. Run one from the Lua app, or install a packaged Lua app.", 0xf7768e);
+        return;
     }
 
-    const int written = snprintf(out, size, "%s/lua/main.lua", install_dir);
-    return written > 0 && (size_t)written < size;
+    context->runtime = lua_runtime_alloc();
+    if (context->runtime == NULL) {
+        show_text(content, "Failed to allocate Lua runtime", 0xf7768e);
+        return;
+    }
+
+    const int runtime_api = read_runtime_api(context->runtime);
+    if (runtime_api < context->required_api) {
+        char message[128];
+        snprintf(
+            message,
+            sizeof(message),
+            "The Lua Runtime package is too old (API %d, this app needs %d). Update the Lua Runtime package.",
+            runtime_api,
+            context->required_api
+        );
+        show_text(content, message, 0xf7768e);
+        return;
+    }
+
+    if (lua_bindings_open(context->runtime) != ERROR_NONE) {
+        show_text(content, lua_runtime_get_error(context->runtime), 0xf7768e);
+        return;
+    }
+
+    if (luavgl_bindings_open(context->runtime, content) != ERROR_NONE) {
+        show_text(content, "Failed to open Lua LVGL bindings", 0xf7768e);
+        return;
+    }
+    context->luavgl_open = true;
+
+    const error_t error = lua_runtime_eval_file(context->runtime, context->path, context->script_arg);
+    if (error != ERROR_NONE) {
+        LOG_E(
+            "LuaRunner",
+            "failed to evaluate %s: %s",
+            context->path,
+            lua_runtime_get_error(context->runtime)
+        );
+        show_text(content, lua_runtime_get_error(context->runtime), 0xf7768e);
+        return;
+    }
+
+    if (!call_optional(context->runtime, "on_create")) {
+        show_text(content, lua_runtime_get_error(context->runtime), 0xf7768e);
+        return;
+    }
+    if (!call_optional(context->runtime, "on_show")) {
+        show_text(content, lua_runtime_get_error(context->runtime), 0xf7768e);
+        return;
+    }
+
+    lua_State* state = (lua_State*)lua_runtime_get_state(context->runtime);
+    lua_getglobal(state, "result");
+    const char* text = lua_tostring(state, -1);
+    char result[1024];
+    result[0] = '\0';
+    if (text != NULL) {
+        snprintf(result, sizeof(result), "%s", text);
+    }
+    lua_pop(state, 1);
+
+    LOG_I(
+        "LuaRunner",
+        "script evaluated: %s (%u-byte result, %u content children)",
+        context->path,
+        (unsigned)strlen(result),
+        (unsigned)lv_obj_get_child_count(content)
+    );
+
+    if (lv_obj_get_child_count(content) == 0) {
+        show_text(
+            content,
+            result[0] != '\0' ? result : "(script created no widgets and set no result)",
+            0xc0caf5
+        );
+    }
 }
 
 int main(int argc, char* argv[]) {
-    const error_t load_error = app_module_load_package(LUA_RUNTIME_PACKAGE_ID);
-    if (load_error != ERROR_NONE) {
-        LOG_E(
-            "LuaBootstrap",
-            "Lua Runtime package '%s' failed to load: %s",
-            LUA_RUNTIME_PACKAGE_ID,
-            error_to_string(load_error)
-        );
-        return 1;
+    const char* path = (argc > 0) ? argv[0] : NULL;
+    const AppInstanceId app_instance_id = app_scheduler_current_app_id();
+
+    // A packaged app has no argv[0]: run its own lua/main.lua. A loose script (Files or
+    // the companion) always passes the script path, even from inside this same package.
+    AppId app_id;
+    char install_dir[FILE_MAX_PATH_STRING_LENGTH];
+    const bool has_install_dir =
+        app_manager_get_app_id(app_instance_id, app_id, sizeof(app_id)) == ERROR_NONE &&
+        app_paths_get_install_directory(app_id, install_dir, sizeof(install_dir)) == ERROR_NONE;
+
+    char packaged_path[FILE_MAX_PATH_STRING_LENGTH];
+    bool packaged = false;
+    if (path == NULL && has_install_dir) {
+        const int written = snprintf(packaged_path, sizeof(packaged_path), "%s/lua/main.lua", install_dir);
+        if (written > 0 && (size_t)written < sizeof(packaged_path)) {
+            path = packaged_path;
+            packaged = true;
+        }
     }
 
-    uintptr_t address = 0;
-    if (!module_resolve_symbol_global("lua_app_main", &address) || address == 0) {
-        LOG_E("LuaBootstrap", "lua_app_main not found - install the Lua Runtime package");
-        return 1;
+    char name[APP_MANIFEST_NAME_LENGTH + 1] = "Lua";
+    int required_api = LUA_RUNTIME_API_VERSION;
+
+    if (packaged) {
+        required_api = read_required_api(install_dir);
+        struct AppManifest manifest;
+        if (app_manager_find_manifest(app_id, &manifest) == ERROR_NONE) {
+            snprintf(name, sizeof(name), "%s", manifest.name);
+        }
+        LOG_I("LuaRunner", "packaged app %s: %s", app_id, path);
+    } else if (path != NULL) {
+        const char* slash = strrchr(path, '/');
+        const char* base = (slash != NULL) ? slash + 1 : path;
+
+        size_t name_length = strlen(base);
+        if (name_length > 4 && strcmp(base + name_length - 4, ".lua") == 0) {
+            name_length -= 4;
+        }
+        if (name_length > APP_MANIFEST_NAME_LENGTH) {
+            name_length = APP_MANIFEST_NAME_LENGTH;
+        }
+        memcpy(name, base, name_length);
+        name[name_length] = '\0';
+        if (name[0] >= 'a' && name[0] <= 'z') {
+            name[0] = (char)(name[0] - ('a' - 'A'));
+        }
     }
 
-    char script[FILE_MAX_PATH_STRING_LENGTH] = { 0 };
-    const char* path = NULL;
-    if (argc > 0 && argv[0] != NULL && argv[0][0] != '\0') {
-        path = argv[0];
-    } else if (packaged_script(script, sizeof(script))) {
-        path = script;
+    char script_arg[FILE_MAX_PATH_STRING_LENGTH] = "";
+    if (path != NULL) {
+        const char* slash = strrchr(path, '/');
+        if (slash != NULL) {
+            size_t directory_length = (size_t)(slash - path);
+            if (directory_length >= sizeof(script_arg)) {
+                directory_length = sizeof(script_arg) - 1;
+            }
+            memcpy(script_arg, path, directory_length);
+            script_arg[directory_length] = '\0';
+        }
     }
 
-    LOG_I("LuaBootstrap", "calling lua_app_main(%s)", path != NULL ? path : "(no script)");
-    const LuaAppMainFn lua_app_main = (LuaAppMainFn)address;
-    return lua_app_main(path) == ERROR_NONE ? 0 : 1;
+    LOG_I("LuaRunner", "started: %s", path != NULL ? path : "(no path)");
+
+    struct ScriptContext context = {
+        .path = path,
+        .name = name,
+        .script_arg = script_arg,
+        .required_api = required_api,
+        .app_instance_id = app_instance_id,
+    };
+
+    struct TaskEventGroup event_group = { 0 };
+    task_event_group_construct(&event_group);
+
+    struct AppEventSubscription sub = { 0 };
+    check(app_event_subscribe(&sub, &event_group) == ERROR_NONE);
+
+    WindowId window = window_manager_create(app_instance_id, create_widgets, &context);
+
+    bool should_close = false;
+    while (!should_close) {
+        // A timeout rather than portMAX_DELAY: picker results are processed here, on
+        // the app task, because starting or stopping apps from the LVGL task deadlocks.
+        task_event_group_wait_any(&event_group, NULL, pdMS_TO_TICKS(200));
+
+        struct AppEvent event;
+        while (app_event_poll(&sub, &event) == ERROR_NONE) {
+            if (event.type == APP_EVENT_CLOSE) {
+                should_close = true;
+                break;
+            }
+        }
+
+        if (!should_close && context.runtime != NULL && context.luavgl_open) {
+            lvgl_lock();
+            luavgl_pickers_poll(context.runtime);
+            luavgl_dialogs_poll(context.runtime);
+            luavgl_http_poll(context.runtime);
+            lvgl_unlock();
+        }
+    }
+
+    if (context.runtime != NULL) {
+        lvgl_lock();
+        call_optional(context.runtime, "on_hide");
+        call_optional(context.runtime, "on_destroy");
+        if (context.luavgl_open) {
+            luavgl_bindings_close(context.runtime);
+        }
+        lvgl_unlock();
+        lua_runtime_free(context.runtime);
+        context.runtime = NULL;
+    }
+
+    window_manager_remove(window);
+    check(app_event_unsubscribe(&sub) == ERROR_NONE);
+    task_event_group_destruct(&event_group);
+
+    LOG_I("LuaRunner", "stopped");
+    return 0;
 }

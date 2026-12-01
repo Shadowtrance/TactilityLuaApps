@@ -4,10 +4,9 @@ Package a Lua script as an installable Tactility app, so it gets a real
 launcher tile, name, icon, version and uninstall — without compiling the script.
 
 The package contains the script at `lua/main.lua` (and, with `--directory`, the
-modules it requires) plus the tiny `lua_bootstrap` binary for each target
-platform. The bootstrap asks the installed **Lua Runtime** module to run the
-script, so every app ships the same ~2 KB ELF on ESP and the interpreter/UI stay
-in one place.
+modules it requires) plus the `lua_bootstrap` runner for each target platform.
+The runner owns the window and the `luavgl` bindings; the **Lua Runtime** package
+supplies the interpreter and kernel bindings, so those stay in one place.
 
 ## Usage
 
@@ -33,7 +32,7 @@ tt app install tactility.lua.dashboard.app --host 192.168.0.245
 ```
 manifest.properties                  package/app metadata
 icon.svg, icon_mono.svg              launcher icons (defaults to the Lua icons)
-bin/<platform>/lua_bootstrap.elf     tiny native app (`.so` on linux-x86_64)
+bin/<platform>/lua_bootstrap.elf     native runner (`.so` on linux-x86_64)
 lua/main.lua                         the script (or the entry of a --directory package)
 lua/...                              modules copied from --directory, preserving paths
 assets/...                           optional, with --assets DIR
@@ -74,7 +73,7 @@ local file = io.open(app_dir .. "/assets/data.txt", "r")
 
 - The Lua Runtime package must be installed; it provides the `.lua` handler for
   loose scripts and the module that runs packaged apps.
-- The bootstrap binary is per platform, but it is tiny and generic. Updating the
-  runtime (interpreter, bindings, window) does not require repackaging the app.
+- The runner binary is per platform. Updating the interpreter/bindings only needs a
+  runtime package update; the runner only changes when its window/bindings code does.
 - The app id is limited to 32 characters and must be lowercase letters, digits
   and `.` (the firmware rejects dashes).

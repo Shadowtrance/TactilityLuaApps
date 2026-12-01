@@ -33,7 +33,7 @@ searches the SDK's `Libraries/lvgl/include/include/lvgl` tree.
 | Status | Meaning |
 |---|---|
 | `generated` | Declared as `c = "..."` in `bindings/*.toml` |
-| `bound` | Referenced by a hand-written Lua binding in `lua_runtime/.../lua` or `lua_runtime/.../app/luavgl` |
+| `bound` | Referenced by a hand-written Lua binding in `lua_runtime/.../lua` or `lua_bootstrap/.../luavgl` |
 | `raw-only` | Exported and only reached through `tactility.raw.call()` |
 | `raw-missing` | Used by a script through `raw.call`, but absent from the SDK |
 | `unbound` | Exported/declared but not reachable from Lua yet |

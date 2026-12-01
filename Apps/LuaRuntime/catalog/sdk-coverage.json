@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-30T10:53:57",
+  "generated_at": "2026-12-01T13:19:59",
   "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
   "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
   "sdk_version": "0.8.0-dev",
   "idf_version": "6.1",
   "sdk_commit": "89dbd91f335b6f718d2f1fe8c23ea70feb81ab4b",
-  "firmware_commit": "90f394dd",
+  "firmware_commit": "3c75aeff",
   "firmware_dirty": null,
   "symbols": [
     {
@@ -5333,14 +5333,6 @@
       "name": "app_module_for_each",
       "status": "unbound",
       "header": "app/install.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "app-module",
-      "name": "app_module_load_package",
-      "status": "unbound",
-      "header": "",
       "source": "export",
       "note": ""
     },

@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 
 RUNTIME_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_ELF = RUNTIME_ROOT / "build" / "package-intermediate" / "bin" / "esp32p4" / "lua_runtime.elf"
+DEFAULT_ELF = RUNTIME_ROOT / "build" / "package-intermediate" / "bin" / "esp32p4" / "lua_bootstrap.elf"
 DEFAULT_RUNTIME_SYMBOLS = RUNTIME_ROOT / "lua_runtime" / "main" / "Source" / "symbols.c"
 SYMBOL_RE = re.compile(r"DEFINE_MODULE_SYMBOL\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
 NM_RE = re.compile(r"\bU\s+([A-Za-z_][A-Za-z0-9_]*)\s*$")

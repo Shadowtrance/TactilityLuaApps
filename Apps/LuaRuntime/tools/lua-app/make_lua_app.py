@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build a Tactility .app package that runs a Lua script as a real launcher app.
 
-The package carries the user's script at lua/main.lua plus the tiny Lua bootstrap
-binary for each target platform under bin/<platform>/. The bootstrap resolves
-lua_app_main() from the installed Lua Runtime module, so the script package has no
-interpreter and no per-app runner: every app ships the same ~16 KB binary.
+The package carries the user's script at lua/main.lua plus the native Lua runner
+for each target platform under bin/<platform>/. The runner owns the window and the
+luavgl bindings; the installed Lua Runtime module supplies the interpreter, so the
+script package has no interpreter of its own.
 
 The runtime package (`Apps/LuaRuntime`) must already be installed on the device:
 it provides the interpreter module and registers the `.lua` handler for loose

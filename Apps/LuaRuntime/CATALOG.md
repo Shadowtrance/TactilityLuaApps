@@ -21,7 +21,7 @@ test that proves it.
 | Status | Item | Notes |
 |---|---|---|
 | [x] | External `lua_runtime` module | Lua 5.5; no firmware fork |
-| [x] | Hidden `lua_bootstrap` app | Loads the runtime module on demand; the module owns the window, Lua state and `luavgl` |
+| [x] | Hidden `lua_bootstrap` app | Owns the window, runs the script and hosts `luavgl` |
 | [x] | Companion `lua` app | Browser, editor, Run, Install |
 | [x] | Script folder `<storage>/lua` | Configurable; persisted in appdata |
 | [x] | Package v3 output | Launcher tile, manifest, icons, module |

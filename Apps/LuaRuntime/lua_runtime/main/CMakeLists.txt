@@ -20,13 +20,6 @@ else ()
     set(LUA_INCLUDE_DIRS "")
 endif ()
 
-# luavgl uses the ESP-IDF HTTP client for `tactility.http` on device (the POSIX
-# build uses the host's HTTP client instead).
-set(HTTP_REQUIRES "")
-if (ESP_PLATFORM)
-    list(APPEND HTTP_REQUIRES esp_http_client mbedtls)
-endif ()
-
 tactility_component_register(
     SRCS ${SOURCE_FILES}
     INCLUDE_DIRS
@@ -39,5 +32,5 @@ tactility_component_register(
         # so add the module header directories explicitly. They exist on every platform.
         "${TACTILITY_SDK_INCLUDE_PATH}/Modules/app-module/include"
         "${TACTILITY_SDK_INCLUDE_PATH}/Modules/cjson-module/include"
-    REQUIRES lua notification-module cjson-module app-module lvgl-module lvgl-window-manager-module http-module ${HTTP_REQUIRES}
+    REQUIRES lua notification-module cjson-module app-module
 )

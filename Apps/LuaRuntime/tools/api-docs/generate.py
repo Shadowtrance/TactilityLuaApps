@@ -38,7 +38,7 @@ APP_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUTPUT = APP_ROOT / "catalog" / "api"
 
 RUNTIME_SOURCES = APP_ROOT / "lua_runtime" / "main" / "Source" / "lua"
-RUNNER_SOURCES = APP_ROOT / "lua_runtime" / "main" / "Source" / "app" / "luavgl"
+RUNNER_SOURCES = APP_ROOT / "lua_bootstrap" / "main" / "Source" / "luavgl"
 BINDINGS_DIR = APP_ROOT / "bindings"
 
 # Display order and prose for the hand-written modules. Generated modules add
@@ -190,7 +190,7 @@ MANUAL_ENTRIES = [
             "Receives posted/dismissed/cleared/updated events on the LVGL task. "
             "Keep the returned Subscription alive; call cancel() to stop."
         ),
-        "source": "lua_runtime/main/Source/app/luavgl/notification_events.cpp",
+        "source": "lua_bootstrap/main/Source/luavgl/notification_events.cpp",
         "line": 253,
         "group": "Functions",
     },
@@ -233,7 +233,7 @@ MANUAL_ENTRIES = [
             "Returns the runner's own toolbar, so scripts can add refresh or settings "
             "actions with lvgl.toolbar.add_text_action()/add_icon_action()."
         ),
-        "source": "lua_runtime/main/Source/app/luavgl/bindings.cpp",
+        "source": "lua_bootstrap/main/Source/luavgl/bindings.cpp",
         "line": 0,
         "group": "Toolbar",
     },
@@ -1050,7 +1050,7 @@ The generator reads the binding sources, not a separate list:
 - `bindings/*.toml` for generated capability functions, signatures, docs,
   types and constants;
 - the `luaL_Reg` tables in `lua_runtime/main/Source/lua` and
-  `lua_runtime/main/Source/app/luavgl`, with the doc comment above each C function;
+  `lua_bootstrap/main/Source/luavgl`, with the doc comment above each C function;
 - the LVGL constant tables plus `icons_shared.inc` and the `SYMBOL` table.
 
 Entries without a description only have a name; adding a doc comment above the

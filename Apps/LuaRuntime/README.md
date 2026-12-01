@@ -6,20 +6,19 @@ The package contains four binaries:
 
 | Binary | Role |
 |---|---|
-| `lua_runtime` | Kernel module: Lua 5.5, the `tactility.*` bindings, `luavgl` and the app window. Loaded on demand (`module.0.lazy=true`). |
+| `lua_runtime` | Kernel module: Lua 5.5, the `tactility.*` bindings and the exported Lua C API. No LVGL references. |
 | `lua` | Companion "Lua" app: lists loose scripts and starts one in the runner. |
-| `lua_bootstrap` | Hidden native app (~2 KB on ESP, ~16 KB on Linux): loads the runtime module and calls `lua_app_main()`. Every packaged app carries it. |
+| `lua_bootstrap` | Hidden native app: owns the window, runs one script and hosts the `luavgl` bindings. Every packaged app carries it. |
 | `lua_apps` | "Lua Apps" app: lists, opens and uninstalls the packaged Lua apps (`tactility.lua.*`). |
 
-The module owns the runtime: interpreter, kernel bindings, LVGL bindings and the
-window. Package modules normally load during the boot scan, before LVGL starts, so
-this package marks its module lazy and the bootstrap calls
-`app_module_load_package("tactility.luaruntime")` when a Lua app starts. By then LVGL
-is up, and the module resolves `lv_*`, `lvgl_lock` and the window-manager API from
-it. No firmware boot-order change is needed.
+The split matters. The module loads at boot like any package module (Mystify's
+driver module is the same shape) because it never references `lv_*`. The runner is
+an app, so it loads after LVGL and can use `luavgl` without a firmware boot-order
+change. It resolves `lua_*` from the module at load time.
 
-A packaged Lua app is the script plus this tiny bootstrap; there is one runtime
-implementation and it updates centrally.
+A packaged Lua app is the script plus this runner ELF for its platforms; the
+interpreter and kernel bindings stay in the runtime package, so those update
+centrally.
 
 [CATALOG.md](CATALOG.md) is the curated coverage checklist and
 [catalog/sdk-coverage.md](catalog/sdk-coverage.md) is the generated per-symbol
@@ -93,12 +92,12 @@ py Apps\LuaRuntime\tools\lua-app\make_lua_app.py --script my_app.lua --name "My 
 tt app install tactility.lua.myapp.app --host 192.168.0.245
 ```
 
-The package carries `lua/main.lua`, the icons, the assets and the tiny
-`lua_bootstrap` binary for each target platform under `bin/<platform>/`. Its
-manifest names `lua_bootstrap` as the app binary; the bootstrap loads the installed
-Lua Runtime module on demand and calls `lua_app_main(<install>/lua/main.lua)`. The
-app keeps its own install directory and app data, so the chunk receives that
-directory as `...` and assets resolve from the package.
+The package carries `lua/main.lua`, the icons, the assets and the
+`lua_bootstrap` runner ELF for each target platform under `bin/<platform>/`. Its
+manifest names `lua_bootstrap` as the app binary; the runner resolves `lua_*` from
+the installed Lua Runtime module and runs `<install>/lua/main.lua`. The app keeps
+its own install directory and app data, so the chunk receives that directory as
+`...` and assets resolve from the package.
 Pass `--assets <dir>` to copy files into `assets/`; image `src` values may use the
 resulting absolute path, which the bindings prefix with LVGL's `A:` drive. PNG
 files decode through the firmware's lodepng decoder; SVG icons do not decode on
@@ -124,10 +123,10 @@ without a decoded-image cache.
 The same package can be created without a PC: **Install** in the editor asks for
 an app name and builds/installs the tar on the device.
 
-The Lua Runtime package must be installed: its module supplies the interpreter, the
-bindings and the window. When the runtime changes, update the LuaRuntime package;
-script packages don't carry a copy and don't need rebuilding (the tiny bootstrap
-only uses the stable `app_module_load_package`/`lua_app_main` contract).
+The Lua Runtime package must be installed: its module supplies the interpreter and
+the kernel bindings. When the runtime changes, update the LuaRuntime package;
+script packages don't carry a copy and don't need rebuilding (the runner ELF in
+them only uses the stable module API).
 
 ## Multi-file scripts
 
@@ -171,7 +170,7 @@ its file, the file survives reinstalling or updating the app, and the same key i
 two apps cannot collide. The value is the id from the app's manifest, so Weather
 stores under `tactility.lua.weather`.
 
-The bootstrap contains no Lua code: the interpreter lives only in the module, so
+The runner contains no Lua code: the interpreter lives only in the module, so
 there is no per-package interpreter copy to keep in sync. Packaged apps still
 declare `lua.runtime.api=N`; the runner checks `_LUA_RUNTIME_API` and shows an
 update message instead of running a script that asks for a newer API.
@@ -761,9 +760,9 @@ to one-past-the-end of a loaded section to the end of its copy instead of
 `NULL`; the runtime no longer uses that pattern. `tools/elf-audit/elf_audit.py`
 still guards the S3 loader in CI by rejecting the resulting `NULL` relocation.
 
-The boot-order change is **not** needed with this split: the module is lazy-loaded
-when the first Lua app starts (after LVGL is up), and the bootstrap is a normal
-app. The firmware boot path is back to upstream's.
+The boot-order change is **not** needed with this split: the module has no LVGL
+references, and the runner is an app. The firmware boot path is back to
+upstream's.
 
 ## Build
 

@@ -458,12 +458,12 @@ static void queue_dialog(struct Context* context, enum DialogKind kind, const ch
 }
 
 /*
- * On-device export: a packaged Lua app is a tar with a manifest, icons, the
- * script at lua/main.lua and this runtime package's tiny bootstrap binary under
- * bin/<platform>/lua_bootstrap. The bootstrap resolves lua_app_main() from the
- * installed LuaRuntime module, so the exported app carries no interpreter and no
- * per-app runner. Writing the tar here keeps the feature free of firmware
- * changes; the firmware's app_install() does the extraction and registration.
+ * On-device install: a packaged Lua app is a tar with a manifest, icons, the
+ * script at lua/main.lua and this runtime package's runner binary under
+ * bin/<platform>/lua_bootstrap. The runner resolves lua_* from the installed
+ * LuaRuntime module, so the exported app carries no interpreter. Writing the tar
+ * here keeps the feature free of firmware changes; the firmware's app_install()
+ * does the extraction and registration.
  */
 
 #define TAR_BLOCK_SIZE 512

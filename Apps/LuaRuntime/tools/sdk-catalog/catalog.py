@@ -11,7 +11,7 @@ This tool builds one from two sources:
 It then classifies each symbol against the Lua runtime:
 
   generated  - listed as `c = "..."` in bindings/*.toml
-  bound      - used by lua_runtime/main/Source/lua or lua_runtime/main/Source/app/luavgl
+  bound      - used by lua_runtime/main/Source/lua or lua_bootstrap/main/Source/luavgl
   raw-only   - only referenced through tactility.raw.call(...) in a script
   unbound    - exported/declared but not reachable from a script yet
 
@@ -316,7 +316,7 @@ def binding_tokens(app_root: Path) -> set[str]:
     tokens: set[str] = set()
     roots = [
         app_root / "lua_runtime" / "main" / "Source" / "lua",
-        app_root / "lua_runtime" / "main" / "Source" / "app" / "luavgl",
+        app_root / "lua_bootstrap" / "main" / "Source" / "luavgl",
     ]
 
     for root in roots:
@@ -528,7 +528,7 @@ def write_markdown(
     )
     lines.append(
         "- **bound**: referenced by a hand-written Lua binding in "
-        "`lua_runtime/main/Source/lua` or `lua_runtime/main/Source/app/luavgl`."
+        "`lua_runtime/main/Source/lua` or `lua_bootstrap/main/Source/luavgl`."
     )
     lines.append(
         "- **raw-only**: exported and only reached through `tactility.raw.call(\"name\", ...)`."

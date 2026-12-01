@@ -1,12 +1,11 @@
 # Symbol export audit
 
-`lua_runtime` is a package module that hosts `luavgl`, so its `lv_*` and
-window-manager references are resolved at load time from `lvgl-module` and
-`lvgl-window-manager-module`. If a symbol is missing from a module's
-`DEFINE_MODULE_SYMBOL` table, the module fails to load even though it linked
-successfully.
+`lua_bootstrap` is a side-loaded ELF, so its `lv_*` references are resolved at
+load time from the `lvgl-module` and its `lua_*` references from the `lua_runtime`
+module. If a symbol is missing from a module's `DEFINE_MODULE_SYMBOL` table, the
+app fails to start even though it linked successfully.
 
-This tool compares the built module's dynamic undefined symbols with the module
+This tool compares the built runner's dynamic undefined symbols with the module
 export tables:
 
 ```powershell

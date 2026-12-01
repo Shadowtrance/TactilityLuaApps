@@ -13,7 +13,7 @@ The generator reads the binding sources, not a separate list:
 - `bindings/*.toml` for generated capability functions, signatures, docs,
   types and constants;
 - the `luaL_Reg` tables in `lua_runtime/main/Source/lua` and
-  `lua_runtime/main/Source/app/luavgl`, with the doc comment above each C function;
+  `lua_bootstrap/main/Source/luavgl`, with the doc comment above each C function;
 - the LVGL constant tables plus `icons_shared.inc` and the `SYMBOL` table.
 
 Entries without a description only have a name; adding a doc comment above the
