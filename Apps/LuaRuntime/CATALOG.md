@@ -153,7 +153,7 @@ test that proves it.
 | [ ] | `location` | — | Maps clone |
 | [x] | `http` | Async worker task; GET without a body on the cross-platform `http_client` (certificate, redirects) and ESP-IDF for other methods; `request` handle; streaming `download` with progress | `tests/http.lua`, `tests/download.lua`, Weather app, simulator |
 | [ ] | `crypt` | — | |
-| [x] | `cjson` | `tactility.json.decode/encode`, null sentinel, 512 KB/64 depth | `tests/json.lua` |
+| [x] | `json-stream` | `tactility.json.decode/encode`, null sentinel, 512 KB/60 depth | `tests/json.lua` |
 | [ ] | `binfont` | — | Custom fonts |
 | [ ] | `graphics` (PPA/SVG) | — | |
 | [ ] | `service` | — | Battery/status services |

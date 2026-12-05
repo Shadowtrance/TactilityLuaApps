@@ -42,10 +42,10 @@ Status: partially implemented (2026-11-21)
   instance id or an app id and refuses the app that runs the script. `install`
   and `uninstall` block while the package is processed; `uninstall` refuses the
   Lua runtime package. Verified with `tests/app.lua`.
-- `tactility.json` is hand-written on cJSON: `decode(text)` and `encode(value)`
+- `tactility.json` is hand-written on json-stream: `decode(text)` and `encode(value)`
   map objects to string-keyed tables and arrays to 1-based sequences. JSON `null`
   is the sentinel `tactility.json.null` rather than nil, so array slots and object
-  fields keep their position. Input/output is capped at 512 KB, nesting at 64
+  fields keep their position. Input/output is capped at 512 KB, nesting at 60
   levels, and failures return `nil, reason`. Verified with `tests/json.lua`.
 - `tactility.bundle` is hand-written on the kernel `Bundle`: `new(table?)`,
   `set`, `get(key, default?)`, `has`, `type` and `clone`. Values are booleans,

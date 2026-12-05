@@ -66,7 +66,7 @@ MODULE_INFO: dict[str, tuple[str, str]] = {
     "tactility.wifi": ("Wi-Fi", "Radio and station state, and network scans."),
     "tactility.raw": ("Raw escape hatch", "Call exported SDK symbols without a typed binding."),
     "tactility": ("Runtime", "Runtime-wide helpers."),
-    "tactility.json": ("JSON", "Encode and decode JSON with the cJSON module."),
+    "tactility.json": ("JSON", "Encode and decode JSON with the json-stream module."),
     "tactility.http": ("HTTP", "Asynchronous HTTP requests and file downloads."),
     "tactility.audio": ("Audio", "WAV playback through the audio stream devices."),
     "tactility.ui": ("App UI", "The runner's own toolbar and native dialogs."),

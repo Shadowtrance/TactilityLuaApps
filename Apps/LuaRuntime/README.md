@@ -309,7 +309,7 @@ methods (and requests with a body) stay on the ESP-IDF client and are ESP-only.
 `tactility.json.decode(text)` and `tactility.json.encode(value)` map JSON to Lua
 tables and back. Arrays are 1-based, objects are string-keyed, and JSON `null` is
 `tactility.json.null` so array slots do not collapse. Input and output are capped
-at 512 KB and nesting at 64 levels; failures return `nil, reason`.
+at 512 KB and nesting at 60 levels; failures return `nil, reason`.
 
 `tactility.http.download(options, callback)` streams a GET to a file with the
 firmware's cross-platform client. It supports headers, a custom certificate,

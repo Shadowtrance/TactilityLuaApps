@@ -87,6 +87,8 @@ int luavgl_widget_path_bar(lua_State* state);
 int luavgl_path_bar_set_path(lua_State* state);
 int luavgl_path_bar_focus_parent(lua_State* state);
 int luavgl_path_bar_parent_segment(lua_State* state);
+/** True when the object is a path bar (the `set_path` method is shared with Files). */
+bool luavgl_is_path_bar(lua_State* state, lv_obj_t* object);
 
 /** Cancels queued path-bar callbacks and detaches every request. Called from luavgl_detach_all(). */
 void luavgl_delete_all_path_bars(lua_State* state);

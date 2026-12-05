@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-01T16:04:45",
-  "sdk": "/home/vortex/.tactility/sdk/0.8.0-dev/platform-esp32p4/TactilitySDK",
-  "firmware": "/mnt/c/Users/teron/espidf-projects/TactilityWork",
+  "generated_at": "2026-12-05T23:53:34",
+  "sdk": "C:\\Users\\teron\\.tactility\\sdk\\0.8.0-dev\\platform-esp32p4\\TactilitySDK",
+  "firmware": "C:\\Users\\teron\\espidf-projects\\TactilityWork",
   "sdk_version": "0.8.0-dev",
   "idf_version": "6.1",
-  "sdk_commit": "89dbd91f335b6f718d2f1fe8c23ea70feb81ab4b",
-  "firmware_commit": "df4d4d25",
-  "firmware_dirty": null,
+  "sdk_commit": "31473e2f813ea10aef250e1af79b06a28c4180a8",
+  "firmware_commit": "31473e2f",
+  "firmware_dirty": false,
   "symbols": [
     {
       "module": "TactilityKernel",
@@ -1314,6 +1314,14 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "BUZZER_TYPE",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "CAMERA_TYPE",
       "status": "unbound",
       "header": "",
@@ -1690,6 +1698,14 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "audio_stream_get_codec",
+      "status": "unbound",
+      "header": "tactility/drivers/audio_stream.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "audio_stream_open_input",
       "status": "unbound",
       "header": "tactility/drivers/audio_stream.h",
@@ -1723,6 +1739,14 @@
     {
       "module": "TactilityKernel",
       "name": "audio_stream_set_mute",
+      "status": "unbound",
+      "header": "tactility/drivers/audio_stream.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "audio_stream_set_preferred_codec",
       "status": "unbound",
       "header": "tactility/drivers/audio_stream.h",
       "source": "export",
@@ -2157,6 +2181,30 @@
       "name": "button_unsubscribe",
       "status": "unbound",
       "header": "tactility/drivers/button.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "buzzer_is_playing",
+      "status": "unbound",
+      "header": "tactility/drivers/buzzer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "buzzer_play",
+      "status": "unbound",
+      "header": "tactility/drivers/buzzer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "buzzer_stop",
+      "status": "unbound",
+      "header": "tactility/drivers/buzzer.h",
       "source": "export",
       "note": ""
     },
@@ -2811,6 +2859,14 @@
     {
       "module": "TactilityKernel",
       "name": "file_ops_subscribe",
+      "status": "unbound",
+      "header": "tactility/file_ops.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "file_ops_tag",
       "status": "unbound",
       "header": "tactility/file_ops.h",
       "source": "export",
@@ -3530,6 +3586,14 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "preferences_remove",
+      "status": "unbound",
+      "header": "tactility/preferences.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "properties_file_close",
       "status": "unbound",
       "header": "tactility/properties_file.h",
@@ -3571,6 +3635,14 @@
     {
       "module": "TactilityKernel",
       "name": "properties_file_open",
+      "status": "unbound",
+      "header": "tactility/properties_file.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "properties_file_remove",
       "status": "unbound",
       "header": "tactility/properties_file.h",
       "source": "export",
@@ -4892,7 +4964,7 @@
       "module": "app-module",
       "name": "app_manager_get_app_id",
       "status": "bound",
-      "header": "",
+      "header": "app/manager.h",
       "source": "export",
       "note": ""
     },
@@ -5210,6 +5282,14 @@
     },
     {
       "module": "app-module",
+      "name": "app_manager_find_file_handler",
+      "status": "unbound",
+      "header": "app/manager.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
       "name": "app_manager_find_manifest",
       "status": "unbound",
       "header": "app/manager.h",
@@ -5298,7 +5378,23 @@
     },
     {
       "module": "app-module",
+      "name": "app_manager_set_file_extensions",
+      "status": "unbound",
+      "header": "app/manager.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
       "name": "app_manifest_id_is_valid",
+      "status": "unbound",
+      "header": "app/manifest.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
+      "name": "app_manifest_localised_name_is_valid",
       "status": "unbound",
       "header": "app/manifest.h",
       "source": "export",
@@ -5349,6 +5445,14 @@
       "name": "app_module_set_started",
       "status": "unbound",
       "header": "app/install.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
+      "name": "app_package_manifest_get_localised_name",
+      "status": "unbound",
+      "header": "app/package_manifest.h",
       "source": "export",
       "note": ""
     },
@@ -5451,6 +5555,14 @@
     {
       "module": "app-module",
       "name": "app_start_context_set_streams",
+      "status": "unbound",
+      "header": "app/start.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
+      "name": "app_start_file",
       "status": "unbound",
       "header": "app/start.h",
       "source": "export",
@@ -5838,622 +5950,6 @@
       "status": "declared",
       "header": "bluetooth/bluetooth_settings.h",
       "source": "header",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddItemToArray",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddItemToObject",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateArray",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateFalse",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateNull",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateNumber",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateObject",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateString",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateTrue",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Delete",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetArraySize",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetErrorPtr",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsArray",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsBool",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsNull",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsNumber",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsObject",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsString",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsTrue",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ParseWithLength",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_PrintUnformatted",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_free",
-      "status": "bound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddArrayToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddBoolToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddFalseToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddItemReferenceToArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddItemReferenceToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddItemToObjectCS",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddNullToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddNumberToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddObjectToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddRawToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddStringToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_AddTrueToObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Compare",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateArrayReference",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateBool",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateDoubleArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateFloatArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateIntArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateObjectReference",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateRaw",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateStringArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_CreateStringReference",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DeleteItemFromArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DeleteItemFromObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DeleteItemFromObjectCaseSensitive",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DetachItemFromArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DetachItemFromObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DetachItemFromObjectCaseSensitive",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_DetachItemViaPointer",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Duplicate",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetArrayItem",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetNumberValue",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetObjectItem",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetObjectItemCaseSensitive",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_GetStringValue",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_HasObjectItem",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_InsertItemInArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsFalse",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsInvalid",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_IsRaw",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Minify",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Parse",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ParseWithLengthOpts",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ParseWithOpts",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Print",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_PrintBuffered",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_PrintPreallocated",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ReplaceItemInArray",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ReplaceItemInObject",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ReplaceItemInObjectCaseSensitive",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_ReplaceItemViaPointer",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_SetNumberHelper",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_SetValuestring",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_Version",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "cjson-module",
-      "name": "cJSON_malloc",
-      "status": "unbound",
-      "header": "cJSON.h",
-      "source": "export",
       "note": ""
     },
     {
@@ -7162,6 +6658,14 @@
     },
     {
       "module": "http-module",
+      "name": "http_client_send",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "http_download_cancel",
       "status": "unbound",
       "header": "http/download.h",
@@ -7172,7 +6676,7 @@
       "module": "http-module",
       "name": "http_download_get_received",
       "status": "unbound",
-      "header": "",
+      "header": "http/download.h",
       "source": "export",
       "note": ""
     },
@@ -7513,6 +7017,366 @@
       "note": ""
     },
     {
+      "module": "json-stream-module",
+      "name": "json_reader_enter_array",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_enter_object",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_finish",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_get_error_message",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_get_offset",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_init_memory",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_next_item",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_next_key",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_peek",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_bool",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_double",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_null",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_string_chunks",
+      "status": "bound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_begin_array",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_begin_object",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_bool",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_double",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_end_array",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_end_object",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_finish",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_get_error_message",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_init",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_int64",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_key",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_null",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_string_n",
+      "status": "bound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_error_message",
+      "status": "unbound",
+      "header": "json/error.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_key_equals",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_get_error",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_init",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_leave",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_int32",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_int64",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_string",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_string_truncated",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_uint32",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_read_uint64",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_reader_skip",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_sink_file",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_source_file",
+      "status": "unbound",
+      "header": "json/reader.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_get_error",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_get_size",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_init_memory",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_string",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "json-stream-module",
+      "name": "json_writer_uint64",
+      "status": "unbound",
+      "header": "json/writer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
       "module": "localisation-module",
       "name": "localisation_add_locale_listener",
       "status": "declared",
@@ -7546,7 +7410,23 @@
     },
     {
       "module": "localisation-module",
+      "name": "localisation_domain_free_retired",
+      "status": "declared",
+      "header": "localisation/localisation.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "localisation-module",
       "name": "localisation_domain_open",
+      "status": "declared",
+      "header": "localisation/localisation.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "localisation-module",
+      "name": "localisation_domain_set_directory",
       "status": "declared",
       "header": "localisation/localisation.h",
       "source": "header",
@@ -7570,6 +7450,14 @@
     },
     {
       "module": "localisation-module",
+      "name": "localisation_get_for_locale",
+      "status": "declared",
+      "header": "localisation/localisation.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "localisation-module",
       "name": "localisation_get_locale",
       "status": "declared",
       "header": "localisation/localisation.h",
@@ -7579,6 +7467,14 @@
     {
       "module": "localisation-module",
       "name": "localisation_remove_locale_listener",
+      "status": "declared",
+      "header": "localisation/localisation.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "localisation-module",
+      "name": "localisation_replace_system_catalog",
       "status": "declared",
       "header": "localisation/localisation.h",
       "source": "header",
@@ -7620,7 +7516,7 @@
       "module": "location-module",
       "name": "location_is_configured",
       "status": "unbound",
-      "header": "",
+      "header": "location/location.h",
       "source": "export",
       "note": ""
     },
@@ -12594,6 +12490,78 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_dir",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_end",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_left",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_right",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_snap_x",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_snap_y",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scroll_top",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scrollbar_area",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_get_scrollbar_mode",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lv_obj_get_style_layout",
       "status": "unbound",
       "header": "core/lv_obj_style_gen.h",
@@ -12642,6 +12610,14 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lv_obj_is_scrolling",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lv_obj_mark_layout_as_dirty",
       "status": "unbound",
       "header": "core/lv_obj_pos.h",
@@ -12653,6 +12629,14 @@
       "name": "lv_obj_move_to_index",
       "status": "unbound",
       "header": "core/lv_obj_tree.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_readjust_scroll",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
       "source": "export",
       "note": ""
     },
@@ -12674,6 +12658,14 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lv_obj_scroll_by_bounded",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lv_obj_scroll_to_view",
       "status": "unbound",
       "header": "core/lv_obj_scroll.h",
@@ -12682,7 +12674,31 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lv_obj_scroll_to_view_recursive",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_scroll_to_x",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lv_obj_scroll_to_y",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_scrollbar_invalidate",
       "status": "unbound",
       "header": "core/lv_obj_scroll.h",
       "source": "export",
@@ -12981,6 +12997,22 @@
       "name": "lv_obj_set_style_width",
       "status": "unbound",
       "header": "core/lv_obj_style_gen.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_stop_scroll_anim",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lv_obj_update_snap",
+      "status": "unbound",
+      "header": "core/lv_obj_scroll.h",
       "source": "export",
       "note": ""
     },
@@ -13842,6 +13874,14 @@
     },
     {
       "module": "lvgl-module",
+      "name": "lvgl_pause_rendering_at_start",
+      "status": "unbound",
+      "header": "lvgl/lvgl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
       "name": "lvgl_pointer_add",
       "status": "unbound",
       "header": "lvgl/devices/pointer.h",
@@ -13867,6 +13907,14 @@
     {
       "module": "lvgl-module",
       "name": "lvgl_pointer_get_slot_index",
+      "status": "unbound",
+      "header": "lvgl/devices/pointer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_pointer_get_touches",
       "status": "unbound",
       "header": "lvgl/devices/pointer.h",
       "source": "export",
@@ -13957,6 +14005,14 @@
       "name": "lvgl_qr_set_data",
       "status": "unbound",
       "header": "lvgl/widgets/qr.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_resume_rendering",
+      "status": "unbound",
+      "header": "lvgl/lvgl.h",
       "source": "export",
       "note": ""
     },
@@ -14484,7 +14540,7 @@
       "module": "lvgl-window-manager-module",
       "name": "window_manager_emoji_dialog",
       "status": "unbound",
-      "header": "",
+      "header": "lvgl_window_manager/dialog.h",
       "source": "export",
       "note": ""
     },
@@ -14524,7 +14580,7 @@
       "module": "lvgl-window-manager-module",
       "name": "window_manager_progress_dialog",
       "status": "unbound",
-      "header": "",
+      "header": "lvgl_window_manager/dialog.h",
       "source": "export",
       "note": ""
     },
@@ -14532,7 +14588,7 @@
       "module": "lvgl-window-manager-module",
       "name": "window_manager_progress_dialog_close",
       "status": "unbound",
-      "header": "",
+      "header": "lvgl_window_manager/dialog.h",
       "source": "export",
       "note": ""
     },
@@ -14540,7 +14596,7 @@
       "module": "lvgl-window-manager-module",
       "name": "window_manager_progress_dialog_set_progress",
       "status": "unbound",
-      "header": "",
+      "header": "lvgl_window_manager/dialog.h",
       "source": "export",
       "note": ""
     },
@@ -14548,7 +14604,279 @@
       "module": "lvgl-window-manager-module",
       "name": "window_manager_progress_dialog_set_title",
       "status": "unbound",
-      "header": "",
+      "header": "lvgl_window_manager/dialog.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_close_string_substream",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_bool",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_ex",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_fixed32",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_fixed64",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_svarint",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_tag",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_varint",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_decode_varint32",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_ex",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_fixed32",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_fixed64",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_string",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_submessage",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_svarint",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_tag",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_tag_for_field",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_encode_varint",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_begin",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_begin_const",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_begin_extension",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_begin_extension_const",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_find",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_find_extension",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_field_iter_next",
+      "status": "unbound",
+      "header": "pb_common.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_get_encoded_size",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_istream_from_buffer",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_make_string_substream",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_ostream_from_buffer",
+      "status": "unbound",
+      "header": "pb_encode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_read",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_skip_field",
+      "status": "unbound",
+      "header": "pb_decode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "nanopb-module",
+      "name": "pb_write",
+      "status": "unbound",
+      "header": "pb_encode.h",
       "source": "export",
       "note": ""
     },
@@ -15045,6 +15373,206 @@
       "name": "service_paths_get_user_data_path",
       "status": "unbound",
       "header": "service/paths.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_apply_device_settings",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_apply_settings",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_clear_play_pause_request",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_consume_play_pause_request",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_for_each_device",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_active_device",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_default_device",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_device_settings",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_direction_enabled",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_output_volume",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_get_switch_to_new_devices",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_is_output_muted",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_request_play_pause",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_default_device",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_device_settings",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_direction_enabled",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_output_muted",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_output_volume",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "sound_set_switch_to_new_devices",
+      "status": "unbound",
+      "header": "sound/sound.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_clear_play_pause_request",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_consume_play_pause_request",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_get_output_volume",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_is_output_muted",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_set_output_muted",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "sound-module",
+      "name": "tactility_audio_set_output_volume",
+      "status": "unbound",
+      "header": "",
       "source": "export",
       "note": ""
     },

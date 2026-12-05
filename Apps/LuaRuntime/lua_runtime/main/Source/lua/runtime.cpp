@@ -15,8 +15,7 @@
 #include <new>
 #include <string>
 
-// Exported by app-module; declared locally until the SDK is rebuilt from that firmware.
-extern "C" error_t app_manager_get_app_id(AppInstanceId app_instance_id, char* buffer, size_t buffer_size);
+// app_manager_get_app_id() comes from app/manager.h.
 
 extern "C" {
 #include <lauxlib.h>

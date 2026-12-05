@@ -31,6 +31,6 @@ tactility_component_register(
         # The POSIX SDK's component helper does not propagate REQUIRES include paths,
         # so add the module header directories explicitly. They exist on every platform.
         "${TACTILITY_SDK_INCLUDE_PATH}/Modules/app-module/include"
-        "${TACTILITY_SDK_INCLUDE_PATH}/Modules/cjson-module/include"
-    REQUIRES lua notification-module cjson-module app-module
+        "${TACTILITY_SDK_INCLUDE_PATH}/Modules/json-stream-module/include"
+    REQUIRES lua notification-module json-stream-module app-module
 )

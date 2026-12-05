@@ -4,8 +4,8 @@ local json = tactility.json
 assert(type(json) == "table", "tactility.json is missing")
 
 local text = [[{"name":"deck","count":2,"ratio":0.5,"ok":true,"tags":["a",null,"c"],"nested":{"value":3}}]]
-local value = json.decode(text)
-assert(type(value) == "table", "decode")
+local value, reason = json.decode(text)
+assert(type(value) == "table", "decode: " .. tostring(reason))
 assert(value.name == "deck")
 assert(value.count == 2)
 assert(value.ratio == 0.5)
@@ -40,6 +40,6 @@ for _ = 1, 80 do
     cursor = cursor.next
 end
 bad, reason = json.encode(deep)
-assert(bad == nil and tostring(reason):find("nested too deeply"), "depth limit")
+assert(bad == nil and tostring(reason):find("nested too deeply"), "depth limit: " .. tostring(reason))
 
 result = "json PASS: decode/encode, arrays, null, errors"

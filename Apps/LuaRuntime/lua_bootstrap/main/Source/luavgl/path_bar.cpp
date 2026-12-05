@@ -218,6 +218,10 @@ PathBarRequest* check_request(lua_State* state) {
 
 } // namespace
 
+bool luavgl_is_path_bar(lua_State* state, lv_obj_t* object) {
+    return find_path_bar(state, object) != nullptr;
+}
+
 int luavgl_widget_path_bar(lua_State* state) {
     lv_obj_t* toolbar = luavgl_check_object(state, 1);
     luaL_checktype(state, 2, LUA_TTABLE);

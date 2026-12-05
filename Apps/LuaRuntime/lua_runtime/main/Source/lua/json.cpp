@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "bindings_private.h"
 
-#include <cJSON.h>
+#include <json/reader.h>
+#include <json/writer.h>
 
 #include <cstring>
+#include <string>
 
 extern "C" {
 #include <lauxlib.h>
@@ -12,21 +14,21 @@ extern "C" {
 /**
  * `tactility.json`
  *
- * Lua tables in, Lua tables out, on top of the cJSON module. Objects become
- * string-keyed tables and arrays become 1-based sequences. JSON `null` is a
- * sentinel (`tactility.json.null`) rather than nil, so array slots and object
- * fields keep their position and existence.
+ * Lua tables in, Lua tables out, on top of the json-stream module. Objects become string-keyed
+ * tables and arrays become 1-based sequences. JSON `null` is a sentinel
+ * (`tactility.json.null`) rather than nil, so array slots and object fields keep their position
+ * and existence.
  *
- * Limits are deliberate: a device should reject a hostile or accidentally huge
- * payload with an error, not exhaust PSRAM inside cJSON. The depth limit also
- * bounds the recursive Lua stack use.
+ * json-stream parses and writes incrementally without allocating a document tree, which is why it
+ * replaced cJSON: a device should reject a hostile or accidentally huge payload with an error
+ * without first materializing it in PSRAM. The depth limit also bounds recursive Lua stack use.
  */
 
 namespace {
 
 constexpr size_t MAX_INPUT_BYTES = 512 * 1024;
 constexpr size_t MAX_OUTPUT_BYTES = 512 * 1024;
-constexpr int MAX_DEPTH = 64;
+constexpr int MAX_DEPTH = 60;
 
 /** A unique light userdata value that means JSON null. Also exposed as json.null. */
 char NULL_SENTINEL = 0;
@@ -46,74 +48,97 @@ bool is_null(lua_State* state, int index) {
            lua_touserdata(state, index) == &NULL_SENTINEL;
 }
 
-/** Recursively pushes one parsed cJSON node. Returns false on depth overflow. */
-bool push_node(lua_State* state, const cJSON* node, int depth) {
+/** Receives a part of a JSON string. */
+void add_string_chunk(void* context, const char* data, size_t size) {
+    static_cast<std::string*>(context)->append(data, size);
+}
+
+/**
+ * Pushes one value from the reader. Returns false on any parse/limit/stack failure; the caller
+ * resets the Lua stack to a saved base, so partially built containers don't need unwinding here.
+ */
+bool push_value(lua_State* state, JsonReader* reader, int depth) {
     if (depth > MAX_DEPTH) {
         return false;
     }
 
-    if (node == nullptr || cJSON_IsNull(node)) {
-        push_null(state);
-        return true;
-    }
-
-    if (cJSON_IsBool(node)) {
-        lua_pushboolean(state, cJSON_IsTrue(node) ? 1 : 0);
-        return true;
-    }
-
-    if (cJSON_IsNumber(node)) {
-        const double value = node->valuedouble;
-        if (value >= -9007199254740992.0 && value <= 9007199254740992.0 &&
-            value == static_cast<double>(static_cast<long long>(value))) {
-            lua_pushinteger(state, static_cast<lua_Integer>(value));
-        } else {
-            lua_pushnumber(state, static_cast<lua_Number>(value));
-        }
-        return true;
-    }
-
-    if (cJSON_IsString(node)) {
-        lua_pushstring(state, node->valuestring != nullptr ? node->valuestring : "");
-        return true;
-    }
-
-    if (cJSON_IsArray(node)) {
-        const int count = cJSON_GetArraySize(node);
-        lua_createtable(state, count, 0);
-        int index = 1;
-        for (const cJSON* child = node->child; child != nullptr; child = child->next) {
-            if (!push_node(state, child, depth + 1)) {
-                lua_pop(state, 1);
+    switch (json_reader_peek(reader)) {
+        case JSON_TYPE_OBJECT: {
+            if (!json_reader_enter_object(reader)) {
                 return false;
             }
-            lua_seti(state, -2, index++);
-        }
-        return true;
-    }
-
-    if (cJSON_IsObject(node)) {
-        lua_createtable(state, 0, cJSON_GetArraySize(node));
-        for (const cJSON* child = node->child; child != nullptr; child = child->next) {
-            if (child->string == nullptr) {
-                continue;
+            lua_createtable(state, 0, 0);
+            const char* key = nullptr;
+            size_t key_length = 0;
+            while (json_reader_next_key(reader, &key, &key_length)) {
+                lua_pushlstring(state, key, key_length);
+                if (!push_value(state, reader, depth + 1)) {
+                    return false;
+                }
+                lua_settable(state, -3);
             }
-            if (!push_node(state, child, depth + 1)) {
-                lua_pop(state, 1);
+            return true;
+        }
+
+        case JSON_TYPE_ARRAY: {
+            if (!json_reader_enter_array(reader)) {
                 return false;
             }
-            lua_setfield(state, -2, child->string);
+            lua_createtable(state, 0, 0);
+            lua_Integer index = 1;
+            while (json_reader_next_item(reader)) {
+                if (!push_value(state, reader, depth + 1)) {
+                    return false;
+                }
+                lua_seti(state, -2, index++);
+            }
+            return true;
         }
-        return true;
-    }
 
-    // Raw/unknown node types: expose the raw text rather than dropping it.
-    if (node->valuestring != nullptr) {
-        lua_pushstring(state, node->valuestring);
-    } else {
-        push_null(state);
+        case JSON_TYPE_STRING: {
+            std::string value;
+            if (!json_reader_read_string_chunks(reader, add_string_chunk, &value)) {
+                return false;
+            }
+            lua_pushlstring(state, value.data(), value.size());
+            return true;
+        }
+
+        case JSON_TYPE_NUMBER: {
+            double value = 0;
+            if (!json_reader_read_double(reader, &value)) {
+                return false;
+            }
+            // Keep integers as Lua integers where the double exactly represents them.
+            if (value >= -9007199254740992.0 && value <= 9007199254740992.0 &&
+                value == static_cast<double>(static_cast<long long>(value))) {
+                lua_pushinteger(state, static_cast<lua_Integer>(value));
+            } else {
+                lua_pushnumber(state, static_cast<lua_Number>(value));
+            }
+            return true;
+        }
+
+        case JSON_TYPE_BOOL: {
+            bool value = false;
+            if (!json_reader_read_bool(reader, &value)) {
+                return false;
+            }
+            lua_pushboolean(state, value ? 1 : 0);
+            return true;
+        }
+
+        case JSON_TYPE_NULL:
+            if (!json_reader_read_null(reader)) {
+                return false;
+            }
+            push_null(state);
+            return true;
+
+        case JSON_TYPE_NONE:
+        default:
+            return false;
     }
-    return true;
 }
 
 /**
@@ -129,28 +154,30 @@ int json_decode(lua_State* state) {
         return push_failure(state, "JSON input is too large");
     }
 
-    cJSON* root = cJSON_ParseWithLength(text, length);
-    if (root == nullptr) {
-        const char* error = cJSON_GetErrorPtr();
-        if (error != nullptr && error >= text && static_cast<size_t>(error - text) <= length) {
-            lua_pushnil(state);
-            lua_pushfstring(state, "invalid JSON near byte %d", static_cast<int>(error - text));
-            return 2;
-        }
-        return push_failure(state, "invalid JSON");
-    }
-
     if (!lua_checkstack(state, MAX_DEPTH + 8)) {
-        cJSON_Delete(root);
-        return push_failure(state, "JSON is nested too deeply");
+        return push_failure(state, "not enough stack to decode JSON");
     }
 
-    if (!push_node(state, root, 0)) {
-        cJSON_Delete(root);
-        return push_failure(state, "JSON is nested too deeply");
+    JsonReader reader;
+    json_reader_init_memory(&reader, text, length);
+
+    const int base = lua_gettop(state);
+    if (!push_value(state, &reader, 0) || !json_reader_finish(&reader)) {
+        lua_settop(state, base);
+        const char* message = json_reader_get_error_message(&reader);
+        if (message == nullptr || *message == '\0') {
+            message = "parse error";
+        }
+        lua_pushnil(state);
+        lua_pushfstring(
+            state,
+            "invalid JSON near byte %d: %s",
+            static_cast<int>(json_reader_get_offset(&reader)),
+            message
+        );
+        return 2;
     }
 
-    cJSON_Delete(root);
     return 1;
 }
 
@@ -188,92 +215,136 @@ bool is_array_table(lua_State* state, int index, lua_Integer* out_count) {
     return true;
 }
 
-cJSON* create_node(lua_State* state, int index, int depth, const char** error);
+struct JsonSinkState {
+    std::string text;
+    bool overflow = false;
+};
 
-cJSON* create_table(lua_State* state, int index, int depth, const char** error) {
+bool write_json_chunk(void* context, const char* data, size_t size) {
+    auto* sink = static_cast<JsonSinkState*>(context);
+    if (sink->text.size() + size > MAX_OUTPUT_BYTES) {
+        sink->overflow = true;
+        return false;
+    }
+    sink->text.append(data, size);
+    return true;
+}
+
+bool encode_value(lua_State* state, int index, int depth, JsonWriter* writer, const char** error);
+
+bool encode_table(lua_State* state, int index, int depth, JsonWriter* writer, const char** error) {
     const int table_index = lua_absindex(state, index);
     lua_Integer count = 0;
     if (is_array_table(state, table_index, &count)) {
-        cJSON* array = cJSON_CreateArray();
-        if (array == nullptr) {
-            *error = "out of memory";
-            return nullptr;
+        if (!json_writer_begin_array(writer)) {
+            *error = json_writer_get_error_message(writer);
+            return false;
         }
         for (lua_Integer i = 1; i <= count; i++) {
             lua_geti(state, table_index, i);
-            cJSON* child = create_node(state, -1, depth + 1, error);
+            const bool ok = encode_value(state, -1, depth + 1, writer, error);
             lua_pop(state, 1);
-            if (child == nullptr) {
-                cJSON_Delete(array);
-                return nullptr;
+            if (!ok) {
+                return false;
             }
-            cJSON_AddItemToArray(array, child);
         }
-        return array;
+        if (!json_writer_end_array(writer)) {
+            *error = json_writer_get_error_message(writer);
+            return false;
+        }
+        return true;
     }
 
-    cJSON* object = cJSON_CreateObject();
-    if (object == nullptr) {
-        *error = "out of memory";
-        return nullptr;
+    if (!json_writer_begin_object(writer)) {
+        *error = json_writer_get_error_message(writer);
+        return false;
     }
 
     lua_pushnil(state);
     while (lua_next(state, table_index) != 0) {
         if (lua_type(state, -2) != LUA_TSTRING) {
             lua_pop(state, 2);
-            cJSON_Delete(object);
             *error = "object keys must be strings";
-            return nullptr;
+            return false;
         }
-        const char* key = lua_tostring(state, -2);
-        cJSON* child = create_node(state, -1, depth + 1, error);
-        if (child == nullptr) {
+
+        size_t key_length = 0;
+        const char* key = lua_tolstring(state, -2, &key_length);
+        if (key == nullptr || std::memchr(key, '\0', key_length) != nullptr) {
             lua_pop(state, 2);
-            cJSON_Delete(object);
-            return nullptr;
+            *error = "object keys with NUL bytes cannot be encoded as JSON";
+            return false;
         }
-        cJSON_AddItemToObject(object, key, child);
+
+        if (!json_writer_key(writer, key)) {
+            lua_pop(state, 2);
+            *error = json_writer_get_error_message(writer);
+            return false;
+        }
+
+        if (!encode_value(state, -1, depth + 1, writer, error)) {
+            lua_pop(state, 2);
+            return false;
+        }
         lua_pop(state, 1); // value, keep key for lua_next
     }
-    return object;
+
+    if (!json_writer_end_object(writer)) {
+        *error = json_writer_get_error_message(writer);
+        return false;
+    }
+    return true;
 }
 
-cJSON* create_node(lua_State* state, int index, int depth, const char** error) {
+bool encode_value(lua_State* state, int index, int depth, JsonWriter* writer, const char** error) {
     if (depth > MAX_DEPTH) {
         *error = "value is nested too deeply";
-        return nullptr;
+        return false;
     }
 
     switch (lua_type(state, index)) {
         case LUA_TNIL:
-            return cJSON_CreateNull();
+            if (!json_writer_null(writer)) break;
+            return true;
         case LUA_TBOOLEAN:
-            return lua_toboolean(state, index) ? cJSON_CreateTrue() : cJSON_CreateFalse();
+            if (!json_writer_bool(writer, lua_toboolean(state, index) != 0)) break;
+            return true;
         case LUA_TNUMBER:
-            return cJSON_CreateNumber(static_cast<double>(lua_tonumber(state, index)));
+            if (lua_isinteger(state, index)) {
+                if (!json_writer_int64(writer, static_cast<int64_t>(lua_tointeger(state, index)))) break;
+            } else {
+                if (!json_writer_double(writer, static_cast<double>(lua_tonumber(state, index)))) break;
+            }
+            return true;
         case LUA_TSTRING: {
             size_t length = 0;
             const char* text = lua_tolstring(state, index, &length);
-            if (std::memchr(text, '\0', length) != nullptr) {
+            if (text != nullptr && std::memchr(text, '\0', length) != nullptr) {
                 *error = "strings with NUL bytes cannot be encoded as JSON";
-                return nullptr;
+                return false;
             }
-            return cJSON_CreateString(text);
+            if (!json_writer_string_n(writer, text, length)) break;
+            return true;
         }
         case LUA_TLIGHTUSERDATA:
             if (is_null(state, index)) {
-                return cJSON_CreateNull();
+                if (!json_writer_null(writer)) break;
+                return true;
             }
             break;
         case LUA_TTABLE:
-            return create_table(state, index, depth, error);
+            return encode_table(state, index, depth, writer, error);
         default:
             break;
     }
 
-    *error = "only nil, booleans, numbers, strings, json.null and tables can be encoded";
-    return nullptr;
+    if (*error == nullptr) {
+        *error = json_writer_get_error_message(writer);
+    }
+    if (*error == nullptr || **error == '\0') {
+        *error = "only nil, booleans, numbers, strings, json.null and tables can be encoded";
+    }
+    return false;
 }
 
 /**
@@ -288,26 +359,28 @@ int json_encode(lua_State* state) {
         return push_failure(state, "not enough stack to encode JSON");
     }
 
-    const char* error = "unsupported value";
-    cJSON* root = create_node(state, 1, 0, &error);
-    if (root == nullptr) {
-        return push_failure(state, error);
+    JsonSinkState sink;
+    char chunk[256];
+    const JsonSink json_sink = { write_json_chunk, &sink };
+    JsonWriter writer;
+    json_writer_init(&writer, json_sink, chunk, sizeof(chunk));
+
+    const char* error = nullptr;
+    const bool encoded = encode_value(state, 1, 0, &writer, &error) && json_writer_finish(&writer);
+    if (!encoded) {
+        if (sink.overflow) {
+            return push_failure(state, "JSON output is too large");
+        }
+        const char* message = (error != nullptr && *error != '\0')
+            ? error
+            : json_writer_get_error_message(&writer);
+        if (message == nullptr || *message == '\0') {
+            message = "could not encode JSON";
+        }
+        return push_failure(state, message);
     }
 
-    char* text = cJSON_PrintUnformatted(root);
-    cJSON_Delete(root);
-    if (text == nullptr) {
-        return push_failure(state, "out of memory");
-    }
-
-    const size_t length = std::strlen(text);
-    if (length > MAX_OUTPUT_BYTES) {
-        cJSON_free(text);
-        return push_failure(state, "JSON output is too large");
-    }
-
-    lua_pushlstring(state, text, length);
-    cJSON_free(text);
+    lua_pushlstring(state, sink.text.data(), sink.text.size());
     return 1;
 }
 

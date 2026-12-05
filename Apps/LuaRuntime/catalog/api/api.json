@@ -1,6 +1,6 @@
 {
   "title": "Tactility Lua API",
-  "entry_count": 691,
+  "entry_count": 690,
   "modules": [
     {
       "name": "tactility.app",
@@ -1131,7 +1131,7 @@
     {
       "name": "tactility.json",
       "title": "JSON",
-      "summary": "Encode and decode JSON with the cJSON module.",
+      "summary": "Encode and decode JSON with the json-stream module.",
       "entries": [
         {
           "id": "tactility.json.decode",
@@ -1142,7 +1142,7 @@
           "group": "Functions",
           "description": "Parses JSON into Lua tables. Arrays are 1-based and JSON null is\n`tactility.json.null`, so array slots keep their position.",
           "source": "lua_runtime/main/Source/lua/json.cpp",
-          "line": 125
+          "line": 150
         },
         {
           "id": "tactility.json.encode",
@@ -1153,7 +1153,7 @@
           "group": "Functions",
           "description": "Serializes Lua tables. A table with only consecutive integer keys becomes a\nJSON array, any other table becomes an object, and `tactility.json.null`\nbecomes null.",
           "source": "lua_runtime/main/Source/lua/json.cpp",
-          "line": 286
+          "line": 357
         },
         {
           "id": "tactility.json.null",
@@ -3116,8 +3116,8 @@
           "signature": "lvgl.Widget:set_path(...)",
           "group": "Widget methods",
           "description": "",
-          "source": "lua_bootstrap/main/Source/luavgl/path_bar.cpp",
-          "line": 280
+          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
+          "line": 1991
         },
         {
           "id": "lvgl.Widget:focus_parent_segment",
@@ -3128,7 +3128,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/path_bar.cpp",
-          "line": 288
+          "line": 292
         },
         {
           "id": "lvgl.Widget:parent_segment",
@@ -3139,7 +3139,7 @@
           "group": "Widget methods",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/path_bar.cpp",
-          "line": 294
+          "line": 298
         },
         {
           "id": "lvgl.Widget:cursor",
@@ -3791,17 +3791,6 @@
           "line": 1921
         },
         {
-          "id": "lvgl.Widget:set_path",
-          "name": "set_path",
-          "owner": "lvgl.Widget",
-          "kind": "method",
-          "signature": "lvgl.Widget:set_path(...)",
-          "group": "Widget methods",
-          "description": "",
-          "source": "lua_bootstrap/main/Source/luavgl/widgets.cpp",
-          "line": 531
-        },
-        {
           "id": "lvgl.Widget:reload",
           "name": "reload",
           "owner": "lvgl.Widget",
@@ -4305,7 +4294,7 @@
           "group": "Constructors",
           "description": "",
           "source": "lua_bootstrap/main/Source/luavgl/path_bar.cpp",
-          "line": 221
+          "line": 225
         },
         {
           "id": "lvgl.Statusline",

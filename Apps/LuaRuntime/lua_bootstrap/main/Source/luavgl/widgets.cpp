@@ -1988,6 +1988,15 @@ int tileview_active_tile(lua_State* state) {
     return 1;
 }
 
+int set_path_dispatch(lua_State* state) {
+    lv_obj_t* object = luavgl_check_object(state, 1);
+    // PathBar and Files both expose set_path; the shared widget method table can hold only one.
+    if (luavgl_is_path_bar(state, object)) {
+        return luavgl_path_bar_set_path(state);
+    }
+    return files_set_path(state);
+}
+
 const luaL_Reg widget_methods[] = {
     { "value", object_value },
     { "text", object_text },
@@ -2001,7 +2010,7 @@ const luaL_Reg widget_methods[] = {
     { "page", luavgl_tile_grid_page },
     { "find_tile", luavgl_tile_grid_find_tile },
     { "tiles", luavgl_tile_grid_tiles },
-    { "set_path", luavgl_path_bar_set_path },
+    { "set_path", set_path_dispatch },
     { "focus_parent_segment", luavgl_path_bar_focus_parent },
     { "parent_segment", luavgl_path_bar_parent_segment },
     { "cursor", textarea_cursor },
@@ -2063,7 +2072,6 @@ const luaL_Reg widget_methods[] = {
     { "selected", tabs_selected },
     { "set_text", statusline_set_text },
     { "set_level", statusline_set_level },
-    { "set_path", files_set_path },
     { "reload", files_reload },
     { "path", files_path },
     { "is_loading", files_is_loading },
