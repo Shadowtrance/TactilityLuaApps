@@ -172,6 +172,12 @@ def main():
         help="one-line description for app catalogs (max 32 characters, default: 'Lua app: <name>')",
     )
     parser.add_argument("--platform", action="append", help=f"target platform, repeatable (default {DEFAULT_PLATFORM})")
+    parser.add_argument(
+        "--manifest-platforms",
+        action="append",
+        help="platforms to list in target.platforms (default: the --platform values). "
+             "Use this when packaging one platform for a later multi-platform merge.",
+    )
     parser.add_argument("--icon", help="colour icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--mono-icon", help="monochrome icon SVG (default: the LuaRuntime icon)")
     parser.add_argument("--assets", help="directory copied to the package's assets/ folder")
@@ -229,6 +235,7 @@ def main():
         fail(f"version code {code} must be positive")
 
     platforms = args.platform or [DEFAULT_PLATFORM]
+    manifest_platforms = args.manifest_platforms or platforms
     output = Path(args.output).expanduser() if args.output else Path(f"{app_id}.app")
     sdk = read_sdk_version()
     bootstrap_binaries = read_bootstrap(Path(args.runtime_app).expanduser(), platforms)
@@ -272,7 +279,7 @@ def main():
     manifest = "\n".join([
         "manifest.version=0.3",
         f"target.sdk={sdk}",
-        f"target.platforms={','.join(platforms)}",
+        f"target.platforms={','.join(manifest_platforms)}",
         f"id={app_id}",
         f"version.name={version}",
         f"version.code={code}",
