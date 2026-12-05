@@ -56,7 +56,10 @@ jobs:
       - name: Check the API reference
         run: python3 Apps/LuaRuntime/tools/api-docs/generate.py --check
       - name: Build Lua Runtime
-        uses: TactilityProject/TactilityAppPublisher/.github/actions/build-app@main
+        # Pinned to the last commit that still provides build-app. The publisher
+        # replaced it with a per-platform reusable workflow that doesn't run the
+        # Lua script packaging and API-docs steps this repository needs.
+        uses: TactilityProject/TactilityAppPublisher/.github/actions/build-app@93889e6316a4e96f753535c62070733aed1fbe86
         with:
           app_name: LuaRuntime
           save_cache: 'true'
