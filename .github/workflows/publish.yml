@@ -23,9 +23,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Builds the runtime package (module, Lua companion, runner, Lua Apps) and
-  # packages every script in Scripts/ as its own .app.
-  Build:
+  # Repository checks that don't need the app build. The catalog check needs
+  # the same SDK that the apps target, so it downloads that SDK here.
+  Checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -55,57 +55,108 @@ jobs:
           key: tactility-sdk-${{ steps.target.outputs.version }}-${{ steps.target.outputs.commit }}
       - name: Check the API reference
         run: python3 Apps/LuaRuntime/tools/api-docs/generate.py --check
-      - name: Build Lua Runtime
-        # Pinned to the last commit that still provides build-app. The publisher
-        # replaced it with a per-platform reusable workflow that doesn't run the
-        # Lua script packaging and API-docs steps this repository needs.
-        uses: TactilityProject/TactilityAppPublisher/.github/actions/build-app@93889e6316a4e96f753535c62070733aed1fbe86
-        with:
-          app_name: LuaRuntime
-          save_cache: 'true'
-          upload_artifact: 'true'
-      - name: Audit packaged ELFs
-        run: python3 Apps/LuaRuntime/tools/elf-audit/elf_audit.py
       - name: Check generated bindings against the SDK
         run: |
           python3 -c "import tt; version, platforms = tt.resolve_target(); tt.prepare_sdk(version, platforms[:1] or ['esp32p4'])"
           python3 Apps/LuaRuntime/tools/sdk-catalog/catalog.py --check
-      - name: Package scripts
+
+  # The publisher's version-bump guard for pull requests.
+  CheckVersions:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: TactilityProject/TactilityAppPublisher
+          path: .apppublisher
+          persist-credentials: false
+      - name: Check version bumps
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 .apppublisher/apppublisher.py check-versions "origin/$BASE_REF" --apps-dir Apps
+
+  # One job per platform, building all apps of that platform. The Build job
+  # also packages Scripts/ for its own platform, so Bundle can merge each
+  # script app across all platforms.
+  GenerateAppMatrix:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: TactilityProject/TactilityAppPublisher
+          path: .apppublisher
+          persist-credentials: false
+      - id: set-matrix
+        run: python3 .apppublisher/apppublisher.py matrix --apps-dir Apps
+
+  Build:
+    name: Build (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    needs: [GenerateAppMatrix]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.GenerateAppMatrix.outputs.matrix) }}
+    steps:
+      - uses: TactilityProject/TactilityAppPublisher/.github/actions/build-platform@main
+        with:
+          platform: ${{ matrix.platform }}
+          apps: ${{ matrix.apps }}
+          apps_dir: Apps
+          tt_path: tt.py
+          esp_idf_version: v6.1
+      - name: Audit packaged ELFs
+        if: matrix.platform == 'esp32s3'
+        run: python3 Apps/LuaRuntime/tools/elf-audit/elf_audit.py
+      - name: Package Lua scripts for this platform
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          mkdir -p scripts_out
+          mkdir -p script_packages
           shopt -s nullglob
-          platforms=(--platform esp32p4 --platform esp32s3)
-          if [[ -f Apps/LuaRuntime/build/package-intermediate/bin/esp32s31/lua_bootstrap.elf ]]; then
-            platforms+=(--platform esp32s31)
-          fi
-          if [[ -f Apps/LuaRuntime/build/package-intermediate/bin/linux-x86_64/lua_bootstrap.so ]]; then
-            platforms+=(--platform linux-x86_64)
+          runtime_app="packages/tactility.luaruntime.app"
+          if [[ ! -f "$runtime_app" ]]; then
+            echo "No Lua Runtime package for $PLATFORM" >&2
+            exit 1
           fi
           for script in Scripts/*.lua; do
             name="$(basename "$script" .lua)"
             python3 Apps/LuaRuntime/tools/lua-app/make_lua_app.py \
               --script "$script" \
-              "${platforms[@]}" \
-              --output "scripts_out/$name.app"
+              --platform "$PLATFORM" \
+              --runtime-app "$runtime_app" \
+              --output "script_packages/$name.app"
           done
           for directory in Scripts/*/; do
             [[ -f "${directory}main.lua" ]] || continue
             name="$(basename "$directory")"
             python3 Apps/LuaRuntime/tools/lua-app/make_lua_app.py \
               --directory "$directory" \
-              "${platforms[@]}" \
-              --output "scripts_out/$name.app"
+              --platform "$PLATFORM" \
+              --runtime-app "$runtime_app" \
+              --output "script_packages/$name.app"
           done
       - name: Upload script packages
         uses: actions/upload-artifact@v4
         with:
-          name: scripts
-          path: scripts_out/*.app
+          name: scripts-${{ matrix.platform }}
+          path: script_packages/*.app
           if-no-files-found: ignore
           retention-days: 30
 
-  # Turns the built packages into the catalog files the App Hub reads.
+  # Merges the per-platform packages into one .app per app and creates the
+  # release catalog. The script artifacts are in the same download set, so
+  # release-apps merges them like any other app.
   Bundle:
     runs-on: ubuntu-latest
     needs: Build
