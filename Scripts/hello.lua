@@ -2,8 +2,8 @@
 -- The runner's root is a flex column, so a full-size absolute page gives
 -- `align` a stable surface to center in.
 --
--- @version 0.1.8
--- @code 9
+-- @version 0.1.9
+-- @code 10
 function on_show()
     local root = lvgl.root()
     local page = lvgl.Object(root, {
