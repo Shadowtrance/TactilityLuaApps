@@ -300,7 +300,11 @@ void worker(void* argument) {
                 break;
             }
 
-            const error_t error = http_client_send(client, method, url, body, body_size);
+            // GET keeps using http_client_open(): it is the path that all firmware
+            // channels export and it avoids the extra send() state on a plain read.
+            const error_t error = body == nullptr && std::strcmp(method, "GET") == 0
+                ? http_client_open(client, url)
+                : http_client_send(client, method, url, body, body_size);
             if (error != ERROR_NONE) {
                 if (request->cancel_requested.load(std::memory_order_relaxed)) {
                     request->cancelled = true;
@@ -704,7 +708,7 @@ void luavgl_open_http(lua_State* state) {
 
 extern "C" void luavgl_downloads_poll(struct LuaRuntime* runtime);
 
-extern "C" extern "C" void luavgl_http_poll(struct LuaRuntime* runtime) {
+extern "C" void luavgl_http_poll(struct LuaRuntime* runtime) {
     auto* state = static_cast<lua_State*>(lua_runtime_get_state(runtime));
     push_requests(state);
 
