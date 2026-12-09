@@ -12,12 +12,14 @@ and deploys it to GitHub Pages.
 |---|---|
 | `Apps/LuaRuntime` | The runtime package: `lua_runtime` module, the **Lua** companion, the hidden script runner and the **Lua Apps** manager. |
 | `Scripts/*.lua` | Packaged as one app each, with the id `tactility.lua.<file name>`. |
-| `site/index.html` | The landing page for the Pages site. `apps/<sdk>/` is added next to it on deploy. |
+| `tactility.properties` | The base SDK version (`sdk.version`). The git branch chooses the channel. |
+| `site/index.html` | The landing page for the Pages site. `apps/<catalog>/` is added next to it on deploy. |
 | `.github/workflows/publish.yml` | Build, bundle and deploy. |
 
 ## Use it on a device
 
-1. Push to `main` and set **Settings → Pages → Source** to **GitHub Actions**.
+1. Push to `beta` (or `stable`) and set **Settings → Pages → Source** to **GitHub Actions**.
+   Pushes to `main` only build against the development SDK; they do not publish.
 2. The site is `https://<user>.github.io/<repo>/`.
 3. On the device, open **Software → App repositories** and add
    `https://<user>.github.io/<repo>/apps`.
@@ -48,12 +50,15 @@ py Apps/LuaRuntime/tools/lua-app/make_lua_app.py --script Scripts/my_app.lua `
 ```
 
 The generated manifest includes `description.short` (required by the
-publisher) and `target.sdk` from the runtime package. Keep every package on the
-same SDK version; they share one catalog folder.
+publisher) and the `target.sdk` of the runtime package. Keep every package on
+the same catalog: the channel and SDK major version decide whether it lands in
+`apps/beta/0.8/` or `apps/stable/0.8/`.
 
 ## Local build and publish
 
 Requires the Tactility SDK and ESP-IDF, like the official apps repository.
+`tt` picks the SDK from the current git branch (`main` → development,
+`beta` → the newest beta, `stable` → release).
 
 ```powershell
 # Runtime package
@@ -64,11 +69,12 @@ py Apps\LuaRuntime\tools\lua-app\make_lua_app.py --script Scripts\hello.lua --ou
 
 # Catalog + site (needs a TactilityAppPublisher checkout next to this repo)
 py ..\TactilityAppPublisher\apppublisher.py release build\release
-py ..\TactilityAppPublisher\apppublisher.py publish pages build\release --sdk 0.8.0 --out site
+py ..\TactilityAppPublisher\apppublisher.py publish pages build\release --catalog beta/0.8 --out site
 ```
 
-The SDK folder on the site drops the `-dev` postfix: packages that declare
-`target.sdk=0.8.0-dev` are published under `apps/0.8.0/`.
+The published folder follows the SDK: `0.8.0` → `apps/stable/0.8/`,
+`0.8.0-beta.N` → `apps/beta/0.8/`, and a `-dev` SDK has no catalog so it is
+never published.
 
 Pull requests build and bundle without deploying, so a broken package is caught
 before it reaches the site. Changed apps must bump `version.code` and

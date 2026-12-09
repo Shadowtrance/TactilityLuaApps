@@ -60,7 +60,28 @@ def titleize(text):
     return " ".join(word[:1].upper() + word[1:] for word in words if word) or "Lua Script"
 
 
-def read_sdk_version():
+def read_sdk_version(runtime_app=None):
+    # A built runtime package carries the SDK that tt actually used for this
+    # channel (dev, beta or stable), which is what a script package must match.
+    if runtime_app is not None and runtime_app.is_file():
+        try:
+            with tarfile.open(runtime_app, "r") as package:
+                member = package.getmember("manifest.properties")
+                for line in package.extractfile(member).read().decode("utf-8").splitlines():
+                    if line.startswith("target.sdk="):
+                        return line.split("=", 1)[1].strip()
+        except (OSError, KeyError, tarfile.TarError):
+            pass
+
+    # The project's channel-independent base version.
+    try:
+        for line in (REPO_ROOT / "tactility.properties").read_text(encoding="utf-8").splitlines():
+            if line.startswith("sdk.version="):
+                return line.split("=", 1)[1].strip()
+    except OSError:
+        pass
+
+    # Older source manifests.
     try:
         for line in (RUNTIME_DIR / "manifest.properties").read_text(encoding="utf-8").splitlines():
             if line.startswith("target.sdk="):
@@ -188,6 +209,7 @@ def main():
         help="minimum Lua runtime API (default: LUA_RUNTIME_API_VERSION from the runtime header)",
     )
     parser.add_argument("--output", help="output .app file (default: <id>.app)")
+    parser.add_argument("--sdk", help="target SDK version (default: read from the runtime package, tactility.properties, or the runtime manifest)")
     parser.add_argument(
         "--runtime-app",
         default=str(DEFAULT_RUNTIME_APP),
@@ -237,7 +259,7 @@ def main():
     platforms = args.platform or [DEFAULT_PLATFORM]
     manifest_platforms = args.manifest_platforms or platforms
     output = Path(args.output).expanduser() if args.output else Path(f"{app_id}.app")
-    sdk = read_sdk_version()
+    sdk = args.sdk or read_sdk_version(Path(args.runtime_app).expanduser())
     bootstrap_binaries = read_bootstrap(Path(args.runtime_app).expanduser(), platforms)
 
     icon = Path(args.icon).expanduser() if args.icon else None
