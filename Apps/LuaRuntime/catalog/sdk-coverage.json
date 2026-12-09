@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-05T23:53:34",
+  "generated_at": "2026-12-09T16:13:36",
   "sdk": "C:\\Users\\teron\\.tactility\\sdk\\0.8.0-dev\\platform-esp32p4\\TactilitySDK",
   "firmware": "C:\\Users\\teron\\espidf-projects\\TactilityWork",
   "sdk_version": "0.8.0-dev",
   "idf_version": "6.1",
-  "sdk_commit": "31473e2f813ea10aef250e1af79b06a28c4180a8",
-  "firmware_commit": "31473e2f",
+  "sdk_commit": "721ed93115a1f4486ad941f702c137c6c057e697",
+  "firmware_commit": "721ed931",
   "firmware_dirty": false,
   "symbols": [
     {
@@ -4170,6 +4170,14 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "thread_set_stack_external",
+      "status": "unbound",
+      "header": "tactility/concurrent/thread.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "thread_set_stack_size",
       "status": "unbound",
       "header": "tactility/concurrent/thread.h",
@@ -5466,6 +5474,14 @@
     },
     {
       "module": "app-module",
+      "name": "app_package_manifest_is_sdk_compatible",
+      "status": "unbound",
+      "header": "app/package_manifest.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "app-module",
       "name": "app_package_manifest_parse",
       "status": "unbound",
       "header": "app/package_manifest.h",
@@ -6186,110 +6202,6 @@
     },
     {
       "module": "http-module",
-      "name": "esp_crt_bundle_attach",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_cleanup",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_close",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_fetch_headers",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_content_length",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_header",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_status_code",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_init",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_open",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_read",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_header",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_method",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_write",
-      "status": "bound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
       "name": "http_client_alloc",
       "status": "bound",
       "header": "http/client.h",
@@ -6370,6 +6282,14 @@
     },
     {
       "module": "http-module",
+      "name": "http_client_send",
+      "status": "bound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "http_client_set_certificate",
       "status": "bound",
       "header": "http/client.h",
@@ -6410,230 +6330,6 @@
     },
     {
       "module": "http-module",
-      "name": "esp_http_client_add_auth",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_cancel_request",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_delete_all_headers",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_delete_header",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_flush_response",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_and_clear_last_tls_error",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_chunk_length",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_errno",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_password",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_post_field",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_transport_type",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_url",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_user_data",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_get_username",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_is_chunked_response",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_is_complete_data_received",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_perform",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_read_response",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_reset_redirect_counter",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_auth_data",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_authtype",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_password",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_post_field",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_redirection",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_timeout_ms",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_url",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_user_data",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
-      "name": "esp_http_client_set_username",
-      "status": "unbound",
-      "header": "",
-      "source": "export",
-      "note": ""
-    },
-    {
-      "module": "http-module",
       "name": "esp_netif_get_handle_from_ifkey",
       "status": "unbound",
       "header": "",
@@ -6650,6 +6346,46 @@
     },
     {
       "module": "http-module",
+      "name": "http_client_alloc_with_config",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_config_init",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_disconnect",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_get_url",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_remove_header",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "http_client_reset",
       "status": "unbound",
       "header": "http/client.h",
@@ -6658,7 +6394,23 @@
     },
     {
       "module": "http-module",
-      "name": "http_client_send",
+      "name": "http_client_resume",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_set_max_redirects",
+      "status": "unbound",
+      "header": "http/client.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_client_set_read_timeout",
       "status": "unbound",
       "header": "http/client.h",
       "source": "export",
@@ -6683,6 +6435,14 @@
     {
       "module": "http-module",
       "name": "http_download_poll",
+      "status": "unbound",
+      "header": "http/download.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "http_download_start_with_config",
       "status": "unbound",
       "header": "http/download.h",
       "source": "export",
@@ -14605,6 +14365,326 @@
       "name": "window_manager_progress_dialog_set_title",
       "status": "unbound",
       "header": "lvgl_window_manager/dialog.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_adler32",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_compress",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_compress2",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_compressBound",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_crc32",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflate",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflateBound",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflateEnd",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflateInit",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflateInit2",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_deflateReset",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_error",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_free",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_inflate",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_inflateEnd",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_inflateInit",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_inflateInit2",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_inflateReset",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_uncompress",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_uncompress2",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "mz_version",
+      "status": "unbound",
+      "header": "miniz.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compress",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compress_buffer",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compress_mem_to_heap",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compress_mem_to_mem",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compress_mem_to_output",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compressor_alloc",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_compressor_free",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_create_comp_flags_from_zip_params",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_get_adler32",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_get_prev_return_status",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_init",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_write_image_to_png_file_in_memory",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tdefl_write_image_to_png_file_in_memory_ex",
+      "status": "unbound",
+      "header": "miniz_tdef.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompress",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompress_mem_to_callback",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompress_mem_to_heap",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompress_mem_to_mem",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompressor_alloc",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "miniz-module",
+      "name": "tinfl_decompressor_free",
+      "status": "unbound",
+      "header": "miniz_tinfl.h",
       "source": "export",
       "note": ""
     },

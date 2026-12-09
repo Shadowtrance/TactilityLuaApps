@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Audit the Lua runtime module's unresolved symbols against module exports.
+"""Audit the Lua runtime ELF's unresolved symbols against module exports.
 
-The runtime module is loaded on demand from the LuaRuntime package. At load time
-it resolves `lv_*` from the `lvgl-module` and the window-manager API from
-`lvgl-window-manager-module`. A symbol that is present at link time but absent
-from a module's export table makes the module fail to load, so every new binding
-needs a matching `DEFINE_MODULE_SYMBOL` in that module.
+The runtime apps are loaded on demand from the LuaRuntime package. At load time
+their undefined symbols resolve through the started modules' symbol tables. A
+symbol that is present at link time but absent from every table makes the module
+fail to load, so this must stay clean.
 
-This tool reads the built module's dynamic undefined symbols with `nm`, parses
-the module `symbols.c` tables and reports the difference. `--fix` appends the
-missing entries to the correct table.
+This tool reads the built ELF's dynamic undefined symbols with `nm`, parses the
+module symbol tables and reports the difference. When a firmware checkout is
+available next to this repository, it audits every undefined symbol; otherwise
+it checks the Lua/LVGL prefixes. `--fix` appends Lua/LVGL entries to the correct
+table.
 
 Examples:
     py Apps\\LuaRuntime\\tools\\symbol-audit\\symbol_audit.py --check
@@ -30,9 +31,30 @@ from pathlib import Path
 RUNTIME_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ELF = RUNTIME_ROOT / "build" / "package-intermediate" / "bin" / "esp32p4" / "lua_bootstrap.elf"
 DEFAULT_RUNTIME_SYMBOLS = RUNTIME_ROOT / "lua_runtime" / "main" / "Source" / "symbols.c"
-SYMBOL_RE = re.compile(r"DEFINE_MODULE_SYMBOL\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*\)")
+SYMBOL_RE = re.compile(r"DEFINE_MODULE_SYMBOL(?:_SIGNATURE)?\(\s*([A-Za-z_][A-Za-z0-9_]*)\s*[,)]")
+TABLE_RE = re.compile(r"\{\s*\"([A-Za-z_][A-Za-z0-9_]*)\"")
 NM_RE = re.compile(r"\bU\s+([A-Za-z_][A-Za-z0-9_]*)\s*$")
 DEFAULT_PREFIXES = ("lv_", "lvgl_", "lua_", "luaL_", "luaopen_")
+
+
+def find_firmware_root() -> Path | None:
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "TactilityWork"
+        if (candidate / "Modules").is_dir():
+            return candidate
+    return None
+
+
+def find_firmware_symbols(root: Path) -> list[Path]:
+    """The symbol tables whose exports app ELFs can resolve at load time (see app_esp32_symbol_resolver())."""
+    return [
+        *sorted(root.glob("Modules/*/source/symbols.c")),
+        *sorted(root.glob("Modules/*/source/module.cpp")),
+        *sorted(root.glob("Drivers/*/source/symbols.c")),
+        *sorted(root.glob("Platforms/*/source/module.cpp")),
+        *sorted(root.glob("Libraries/*/source/symbols.c")),
+        root / "TactilityKernel" / "source" / "symbols.c",
+    ]
 
 
 def find_lvgl_symbols() -> Path | None:
@@ -90,8 +112,9 @@ def exported_symbols(paths: list[Path]) -> tuple[set[str], dict[str, Path]]:
     exported: set[str] = set()
     owners: dict[str, Path] = {}
     for path in paths:
-        text = path.read_text(encoding="utf-8")
-        for name in SYMBOL_RE.findall(text):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        names = set(SYMBOL_RE.findall(text)) | set(TABLE_RE.findall(text))
+        for name in names:
             exported.add(name)
             owners.setdefault(name, path)
     return exported, owners
@@ -147,7 +170,9 @@ def main() -> int:
         help="symbols.c file to read (repeatable; defaults to lua_runtime + lvgl-module)",
     )
     parser.add_argument("--nm", type=Path, help="path to riscv32-esp-elf-nm")
-    parser.add_argument("--prefix", action="append", help="symbol prefix to audit (repeatable)")
+    parser.add_argument("--prefix", action="append", help="symbol prefix to audit (repeatable; implies prefix mode)")
+    parser.add_argument("--firmware", type=Path, help="firmware checkout with the module symbol tables (default: sibling TactilityWork)")
+    parser.add_argument("--all", action="store_true", help="audit every undefined symbol, not only the Lua/LVGL prefixes")
     parser.add_argument("--fix", action="store_true", help="append missing symbols to the owning table")
     parser.add_argument("--check", action="store_true", help="exit 1 when symbols are missing")
     parser.add_argument("--json", action="store_true", help="print JSON")
@@ -158,13 +183,20 @@ def main() -> int:
             f"{args.elf}: missing. Build the LuaRuntime app first, or pass --elf."
         )
 
+    firmware_root = args.firmware or find_firmware_root()
+    # Every undefined symbol must resolve through a module's export table when the
+    # firmware tree is available: a symbol that only exists in an IDF header
+    # (e.g. esp_crt_bundle_attach) loads the ELF fine but fails on the device.
+    all_symbols = not args.fix and (args.all or (firmware_root is not None and not args.prefix))
+
     symbol_files = list(args.symbols or [])
-    if not symbol_files:
-        if DEFAULT_RUNTIME_SYMBOLS.exists():
-            symbol_files.append(DEFAULT_RUNTIME_SYMBOLS)
-        lvgl_file = find_lvgl_symbols()
-        if lvgl_file is not None:
-            symbol_files.append(lvgl_file)
+    if all_symbols and firmware_root is not None:
+        symbol_files = find_firmware_symbols(firmware_root) + symbol_files
+    if DEFAULT_RUNTIME_SYMBOLS.exists() and DEFAULT_RUNTIME_SYMBOLS not in symbol_files:
+        symbol_files.append(DEFAULT_RUNTIME_SYMBOLS)
+    lvgl_file = find_lvgl_symbols()
+    if lvgl_file is not None and lvgl_file not in symbol_files:
+        symbol_files.append(lvgl_file)
     for path in symbol_files:
         if not path.exists():
             raise SystemExit(f"{path}: no such symbols file")
@@ -174,7 +206,9 @@ def main() -> int:
         raise SystemExit("riscv32-esp-elf-nm not found; pass --nm")
 
     prefixes = tuple(args.prefix or DEFAULT_PREFIXES)
-    undefined = [name for name in undefined_symbols(nm, args.elf) if name.startswith(prefixes)]
+    undefined = undefined_symbols(nm, args.elf)
+    if not all_symbols:
+        undefined = [name for name in undefined if name.startswith(prefixes)]
     exported, _owners = exported_symbols(symbol_files)
     missing = sorted(set(undefined) - exported)
 
@@ -205,13 +239,13 @@ def main() -> int:
         print(json.dumps(report, indent=2))
     else:
         print(
-            f"symbol audit: {len(undefined)} runtime symbols, "
+            f"symbol audit: {len(undefined)} undefined symbols, "
             f"{len(exported)} module exports, {len(missing)} missing"
         )
         for name in missing:
             print(f"  MISSING {name}")
         if not missing:
-            print("symbol audit: every runtime symbol is exported")
+            print("symbol audit: every undefined symbol is exported")
 
     if missing and (args.check or not args.fix):
         return 1
