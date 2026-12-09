@@ -35,7 +35,6 @@ except ImportError:  # pragma: no cover - environment guidance
 
 ROOT = Path(__file__).resolve().parents[2]
 MAKE_APP = ROOT / "tools" / "lua-app" / "make_lua_app.py"
-MANIFEST = ROOT / "manifest.properties"
 APP_ID = "tactility.lua.sweep"
 DEFAULT_SETTLE_SECONDS = 4.5
 
@@ -135,10 +134,11 @@ class SerialCapture:
 
 
 def sdk_version() -> str:
-    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
-        if line.startswith("target.sdk="):
-            return line.split("=", 1)[1].strip()
-    raise SystemExit(f"device-tests: no target.sdk in {MANIFEST}")
+    # The project decides the SDK now: manifest target.sdk is optional and
+    # tactility.properties + the git branch pick the channel.
+    sys.path.insert(0, str(ROOT.parents[1]))
+    import tt
+    return tt.resolve_target()[0]
 
 
 def resolve_tools(explicit: str | None) -> Path:

@@ -16,6 +16,32 @@ and deploys it to GitHub Pages.
 | `site/index.html` | The landing page for the Pages site. `apps/<catalog>/` is added next to it on deploy. |
 | `.github/workflows/publish.yml` | Build, bundle and deploy. |
 
+## Release channels
+
+The firmware reads apps from a catalog per channel and SDK major version. The
+branch you push to picks both:
+
+| Branch | SDK that `tt` uses | Catalog | Publishes |
+|---|---|---|---|
+| `main` | `0.8.0-dev` (development) | none | no, it only builds |
+| `beta` | newest `0.8.0-beta.N` | `apps/beta/0.8/` | yes |
+| `stable` | `0.8.0` | `apps/stable/0.8/` | yes |
+
+`main` is where development happens. Promote it by merging `main` into `beta`
+and, when the firmware has a stable release, `beta` into `stable`:
+
+```powershell
+git checkout beta
+git merge main
+git push origin beta
+```
+
+Only pushes to `beta` or `stable` publish; pull requests and `main` just build.
+Pages hosts one catalog at a time because a deployment replaces the whole site,
+so the workflow currently publishes `beta` only. A `stable` push builds and
+bundles the stable catalog but does not deploy it; move the Pages condition when
+stable becomes the public catalog.
+
 ## Use it on a device
 
 1. Push to `beta` (or `stable`) and set **Settings → Pages → Source** to **GitHub Actions**.
@@ -30,9 +56,10 @@ and deploys it to GitHub Pages.
 
 ## Add a Lua app
 
-Drop a script in `Scripts/` and push. The workflow packages it with the default
-name, id and icon of the LuaRuntime package (the id comes from the file name).
-Put the version in the script's leading comment block so App Hub offers updates:
+Drop a script in `Scripts/` and push it to `main`; promote it to `beta` when it
+should publish. The workflow packages it with the default name, id and icon of
+the LuaRuntime package (the id comes from the file name). Put the version in the
+script's leading comment block so App Hub offers updates:
 
 ```lua
 -- @version 1.1.0

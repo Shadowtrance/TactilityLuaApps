@@ -21,8 +21,6 @@ extern "C" {
 }
 
 #ifdef ESP_PLATFORM
-#include <esp_crt_bundle.h>
-#include <esp_http_client.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #endif
@@ -35,9 +33,10 @@ extern "C" {
  * handed to the callback by the runner's app loop, with the LVGL lock held, so a
  * callback can update widgets.
  *
- * GET requests without a body use the firmware's cross-platform `http_client`,
- * so they also work in the simulator. Other methods stay on the ESP-IDF client
- * and are ESP-only.
+ * Every method uses the firmware's cross-platform `http_client`, which verifies
+ * servers against the platform's trusted roots. The ESP-IDF client is not used:
+ * the firmware no longer exports `esp_crt_bundle_attach`, so an ELF that imports
+ * it fails to load.
  */
 
 namespace {
@@ -55,8 +54,7 @@ constexpr int HARD_TIMEOUT_MS = 60000;
 constexpr size_t CONTENT_TYPE_LENGTH = 96;
 
 #ifdef ESP_PLATFORM
-constexpr uint32_t WORKER_STACK_BYTES = 12288;
-constexpr uint32_t GET_WORKER_STACK_BYTES = 16384;
+constexpr uint32_t WORKER_STACK_BYTES = 16384;
 constexpr UBaseType_t WORKER_PRIORITY = 5;
 #endif
 
@@ -196,153 +194,6 @@ void set_error(HttpRequest* request, const char* message) {
     }
 }
 
-#ifdef ESP_PLATFORM
-esp_http_client_method_t method_from_string(const char* method) {
-    if (std::strcmp(method, "POST") == 0) return HTTP_METHOD_POST;
-    if (std::strcmp(method, "PUT") == 0) return HTTP_METHOD_PUT;
-    if (std::strcmp(method, "PATCH") == 0) return HTTP_METHOD_PATCH;
-    if (std::strcmp(method, "DELETE") == 0) return HTTP_METHOD_DELETE;
-    if (std::strcmp(method, "HEAD") == 0) return HTTP_METHOD_HEAD;
-    return HTTP_METHOD_GET;
-}
-
-void worker(void* argument) {
-    auto* request = static_cast<HttpRequest*>(argument);
-
-    esp_http_client_config_t config = {};
-    config.url = request->url;
-    config.timeout_ms = request->timeout_ms;
-    config.crt_bundle_attach = esp_crt_bundle_attach;
-    config.max_redirection_count = 5;
-
-    esp_http_client_handle_t client = esp_http_client_init(&config);
-    if (client == nullptr) {
-        set_error(request, "could not create the HTTP client");
-        request->done.store(true, std::memory_order_release);
-        vTaskDelete(nullptr);
-        return;
-    }
-
-    esp_http_client_set_method(client, method_from_string(request->method));
-    for (int i = 0; i < request->header_count; i++) {
-        esp_http_client_set_header(client, request->headers[i].name, request->headers[i].value);
-    }
-
-    const bool sends_body = request->request_body_length > 0 &&
-        std::strcmp(request->method, "GET") != 0 &&
-        std::strcmp(request->method, "HEAD") != 0;
-
-    if (esp_http_client_open(client, sends_body ? static_cast<int>(request->request_body_length) : 0) != ESP_OK) {
-        set_error(request, "could not open the connection");
-    } else {
-        if (sends_body) {
-            const int written = esp_http_client_write(
-                client,
-                request->request_body,
-                static_cast<int>(request->request_body_length)
-            );
-            if (written < 0 || static_cast<size_t>(written) != request->request_body_length) {
-                set_error(request, "could not send the request body");
-            }
-        }
-
-        if (request->error[0] == '\0' && esp_http_client_fetch_headers(client) < 0) {
-            set_error(request, "could not read the response headers");
-        }
-
-        if (request->error[0] == '\0') {
-            request->status = esp_http_client_get_status_code(client);
-            const int64_t content_length = esp_http_client_get_content_length(client);
-            if (content_length > 0 && static_cast<size_t>(content_length) > request->max_response) {
-                set_error(request, "response is larger than max_bytes");
-            }
-
-            if (request->error[0] == '\0') {
-                char* content_type = nullptr;
-                if (esp_http_client_get_header(client, "Content-Type", &content_type) == ESP_OK &&
-                    content_type != nullptr) {
-                    std::snprintf(
-                        request->content_type,
-                        sizeof(request->content_type),
-                        "%s",
-                        content_type
-                    );
-                }
-
-                size_t capacity = 4096;
-                if (content_length > 0) {
-                    capacity = static_cast<size_t>(content_length);
-                }
-                if (capacity > request->max_response) {
-                    capacity = request->max_response;
-                }
-                if (capacity < 256) {
-                    capacity = 256;
-                }
-
-                char* body = static_cast<char*>(std::malloc(capacity + 1));
-                size_t length = 0;
-                if (body == nullptr) {
-                    set_error(request, "out of memory");
-                } else {
-                    while (request->error[0] == '\0') {
-                        if (request->cancel_requested.load(std::memory_order_relaxed)) {
-                            request->cancelled = true;
-                            break;
-                        }
-
-                        char chunk[1024];
-                        const int read = esp_http_client_read(client, chunk, sizeof(chunk));
-                        if (read < 0) {
-                            set_error(request, "could not read the response body");
-                            break;
-                        }
-                        if (read == 0) {
-                            break;
-                        }
-
-                        if (length + static_cast<size_t>(read) > request->max_response) {
-                            set_error(request, "response is larger than max_bytes");
-                            break;
-                        }
-
-                        if (length + static_cast<size_t>(read) > capacity) {
-                            size_t next = capacity * 2;
-                            if (next > request->max_response) {
-                                next = request->max_response;
-                            }
-                            char* grown = static_cast<char*>(std::realloc(body, next + 1));
-                            if (grown == nullptr) {
-                                set_error(request, "out of memory");
-                                break;
-                            }
-                            body = grown;
-                            capacity = next;
-                        }
-
-                        std::memcpy(body + length, chunk, static_cast<size_t>(read));
-                        length += static_cast<size_t>(read);
-                    }
-
-                    if (request->error[0] == '\0' && !request->cancelled) {
-                        body[length] = '\0';
-                        request->response_body = body;
-                        request->response_length = length;
-                    } else {
-                        std::free(body);
-                    }
-                }
-            }
-        }
-    }
-
-    esp_http_client_close(client);
-    esp_http_client_cleanup(client);
-    request->done.store(true, std::memory_order_release);
-    vTaskDelete(nullptr);
-}
-#endif
-
 const char* client_failure_message(HttpClientFailure failure) {
     switch (failure) {
         case HTTP_CLIENT_FAILURE_URL: return "invalid URL";
@@ -403,8 +254,8 @@ bool resolve_redirect(char* out, size_t out_size, const char* base, const char* 
     return written >= 0 && static_cast<size_t>(written) < out_size;
 }
 
-/** GET with the firmware's cross-platform client, buffering the response. */
-void client_worker(void* argument) {
+/** Runs one request with the firmware's cross-platform client, buffering the response. */
+void worker(void* argument) {
     auto* request = static_cast<HttpRequest*>(argument);
 
     HttpClient* client = http_client_alloc();
@@ -433,6 +284,13 @@ void client_worker(void* argument) {
     const int url_length = std::snprintf(url, sizeof(url), "%s", request->url);
     bool opened = false;
 
+    const char* method = request->method;
+    const bool sends_body = request->request_body_length > 0 &&
+        std::strcmp(method, "GET") != 0 &&
+        std::strcmp(method, "HEAD") != 0;
+    const void* body = sends_body ? request->request_body : nullptr;
+    size_t body_size = sends_body ? request->request_body_length : 0;
+
     if (url_length < 0 || static_cast<size_t>(url_length) >= sizeof(url)) {
         set_error(request, "URL is too long");
     } else if (request->error[0] == '\0') {
@@ -442,7 +300,7 @@ void client_worker(void* argument) {
                 break;
             }
 
-            const error_t error = http_client_open(client, url);
+            const error_t error = http_client_send(client, method, url, body, body_size);
             if (error != ERROR_NONE) {
                 if (request->cancel_requested.load(std::memory_order_relaxed)) {
                     request->cancelled = true;
@@ -465,6 +323,13 @@ void client_worker(void* argument) {
                     break;
                 }
                 std::snprintf(url, sizeof(url), "%s", next_url);
+                // 303 and (301/302 after a POST) ask for a GET without a body.
+                if (status == 303 ||
+                    ((status == 301 || status == 302) && std::strcmp(method, "GET") != 0 && std::strcmp(method, "HEAD") != 0)) {
+                    method = "GET";
+                    body = nullptr;
+                    body_size = 0;
+                }
                 http_client_close(client);
                 continue;
             }
@@ -719,21 +584,14 @@ int http_request(lua_State* state) {
     lua_pop(state, 1);
 
 #ifdef ESP_PLATFORM
-    const bool use_client = std::strcmp(request->method, "GET") == 0 && request->request_body_length == 0;
-    const bool started = use_client
-        ? xTaskCreate(client_worker, "lua_http_get", GET_WORKER_STACK_BYTES, request, WORKER_PRIORITY, nullptr) == pdPASS
-        : xTaskCreate(worker, "lua_http", WORKER_STACK_BYTES, request, WORKER_PRIORITY, nullptr) == pdPASS;
+    const bool started = xTaskCreate(worker, "lua_http", WORKER_STACK_BYTES, request, WORKER_PRIORITY, nullptr) == pdPASS;
     if (!started) {
         release_request(request);
         return push_failure(state, "could not start the HTTP task");
     }
 #else
-    if (std::strcmp(request->method, "GET") != 0 || request->request_body_length != 0) {
-        release_request(request);
-        return push_failure(state, "only GET is available in the simulator");
-    }
     try {
-        std::thread(client_worker, request).detach();
+        std::thread(worker, request).detach();
     } catch (...) {
         release_request(request);
         return push_failure(state, "could not start the HTTP thread");
