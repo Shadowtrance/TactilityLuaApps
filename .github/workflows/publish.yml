@@ -205,17 +205,8 @@ jobs:
         run: |
           python3 .apppublisher/apppublisher.py publish pages release_files \
             --catalog "$CATALOG" --out site --prefix apps
+          sed -i "s|__CATALOG__|$CATALOG|g" site/index.html
           cp -r Apps/LuaRuntime/catalog/api site/api
-          cat > site/index.html <<EOF
-          <!doctype html>
-          <meta charset="utf-8">
-          <title>Lua apps for Tactility</title>
-          <body style="font-family: system-ui; max-width: 48rem; margin: 3rem auto; padding: 0 1rem">
-            <h1>Lua apps for Tactility</h1>
-            <p>Catalog: <code>apps/$CATALOG</code></p>
-            <p><a href="apps/$CATALOG/index.json">Catalog JSON</a> · <a href="api/">Lua API reference</a></p>
-          </body>
-          EOF
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -98,7 +98,7 @@
       <li>Install <strong>Lua Runtime</strong> first; packaged Lua apps need it.</li>
     </ol>
     <p><code id="repo-url">…</code></p>
-    <p class="hint">This is the repository's <code>apps</code> folder. Every package targets SDK <code>__SDK__</code>.</p>
+    <p class="hint">This is the repository's <code>apps</code> folder. Every package is in the <code>__CATALOG__</code> catalog.</p>
   </section>
 
   <section class="card">
@@ -108,20 +108,21 @@
 
   <footer>
     Published with
-    <a href="https://github.com/TactilityProject/TactilityAppPublisher">TactilityAppPublisher</a>.
+    <a href="https://github.com/TactilityProject/TactilityAppPublisher">TactilityAppPublisher</a>
+    · <a href="api/">Lua API reference</a>.
   </footer>
 </main>
 <script>
-  const sdk = "__SDK__";
+  const catalog = "__CATALOG__";
   const base = `${location.origin}${location.pathname.replace(/\/?$/, "/")}apps`;
   document.getElementById("repo-url").textContent = base;
 
-  fetch(`${base}/${sdk}/apps.json`)
+  fetch(`${base}/${catalog}/apps.json`)
     .then((response) => response.json())
-    .then((catalog) => {
+    .then((data) => {
       const container = document.getElementById("apps");
       container.textContent = "";
-      const apps = catalog.apps || [];
+      const apps = data.apps || [];
       if (!apps.length) {
         container.textContent = "No apps in this release.";
         return;
@@ -138,7 +139,7 @@
 
         const link = document.createElement("a");
         link.className = "download";
-        link.href = `${base}/${sdk}/${app.file}`;
+        link.href = `${base}/${catalog}/${app.file}`;
         link.textContent = "Download";
 
         row.append(name, meta, link);
