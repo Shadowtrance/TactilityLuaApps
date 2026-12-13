@@ -216,13 +216,11 @@ jobs:
             --catalog "$CATALOG" --out site --prefix apps
 
           # Carry over the other channel's catalog from its last successful run.
+          # The catalog folder comes from that artifact's apps.json, not from the
+          # branch's current tactility.properties: the latest successful run may
+          # predate a version bump on the branch.
           for other in beta stable; do
             if [ "$other" = "$CHANNEL" ]; then continue; fi
-            git fetch --depth=1 origin "$other" 2>/dev/null || continue
-            other_version="$(git show FETCH_HEAD:tactility.properties | sed -n 's/^sdk\.version=//p' | tr -d '\r')"
-            if [ -z "$other_version" ]; then continue; fi
-            other_major="$(python3 -c 'import sys; p=sys.argv[1].split("."); print(p[0] if int(p[0]) > 0 else ".".join(p[:2]))' "$other_version")"
-            other_catalog="$other/$other_major"
             rm -rf other_release
             for run in $(gh run list --workflow publish.yml --branch "$other" --limit 10 \
                 --json databaseId,conclusion \
@@ -231,10 +229,14 @@ jobs:
                 break
               fi
             done
-            if [ -d other_release ]; then
-              python3 .apppublisher/apppublisher.py publish pages other_release \
-                --catalog "$other_catalog" --out site --prefix apps
+            if [ ! -f other_release/apps.json ]; then
+              continue
             fi
+            other_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("sdkVersion",""))' other_release/apps.json)"
+            if [ -z "$other_version" ]; then continue; fi
+            other_major="$(python3 -c 'import sys; p=sys.argv[1].split("."); print(p[0] if int(p[0]) > 0 else ".".join(p[:2]))' "$other_version")"
+            python3 .apppublisher/apppublisher.py publish pages other_release \
+              --catalog "$other/$other_major" --out site --prefix apps
           done
 
           # The page lists the public catalog: stable when it exists.
