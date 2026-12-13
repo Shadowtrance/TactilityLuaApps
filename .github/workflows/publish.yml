@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -181,13 +182,14 @@ jobs:
       - id: release
         uses: TactilityProject/TactilityAppPublisher/.github/actions/release-apps@main
 
-  # Only beta publishes to Pages: a Pages deployment replaces the whole site,
-  # so publishing both beta and stable would remove the other catalog. Move
-  # this condition to stable when the stable channel becomes the public one.
+  # A Pages deployment replaces the whole site, so each channel's deploy also
+  # copies the other channel's last published catalog from its Actions
+  # artifact. That keeps apps/stable/<major> and apps/beta/<major> online at the
+  # same time without an S3 bucket.
   Pages:
     runs-on: ubuntu-latest
     needs: Bundle
-    if: github.event_name == 'push' && github.ref == 'refs/heads/beta' && needs.Bundle.outputs.catalog != ''
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/beta' || github.ref == 'refs/heads/stable') && needs.Bundle.outputs.catalog != ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -202,10 +204,42 @@ jobs:
       - name: Build the site
         env:
           CATALOG: ${{ needs.Bundle.outputs.catalog }}
+          CHANNEL: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+
           python3 .apppublisher/apppublisher.py publish pages release_files \
             --catalog "$CATALOG" --out site --prefix apps
-          sed -i "s|__CATALOG__|$CATALOG|g" site/index.html
+
+          # Carry over the other channel's catalog from its last successful run.
+          for other in beta stable; do
+            if [ "$other" = "$CHANNEL" ]; then continue; fi
+            git fetch --depth=1 origin "$other" 2>/dev/null || continue
+            other_version="$(git show FETCH_HEAD:tactility.properties | sed -n 's/^sdk\.version=//p' | tr -d '\r')"
+            if [ -z "$other_version" ]; then continue; fi
+            other_major="$(python3 -c 'import sys; p=sys.argv[1].split("."); print(p[0] if int(p[0]) > 0 else ".".join(p[:2]))' "$other_version")"
+            other_catalog="$other/$other_major"
+            rm -rf other_release
+            for run in $(gh run list --workflow publish.yml --branch "$other" --limit 10 \
+                --json databaseId,conclusion \
+                --jq '.[] | select(.conclusion == "success") | .databaseId'); do
+              if gh run download "$run" --name release-files --dir other_release 2>/dev/null; then
+                break
+              fi
+            done
+            if [ -d other_release ]; then
+              python3 .apppublisher/apppublisher.py publish pages other_release \
+                --catalog "$other_catalog" --out site --prefix apps
+            fi
+          done
+
+          # The page lists the public catalog: stable when it exists.
+          primary="$CATALOG"
+          if [ -d site/apps/stable ]; then
+            primary="stable/$(ls site/apps/stable | head -1)"
+          fi
+          sed -i "s|__CATALOG__|$primary|g" site/index.html
           cp -r Apps/LuaRuntime/catalog/api site/api
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -214,7 +248,7 @@ jobs:
   Deploy:
     runs-on: ubuntu-latest
     needs: Pages
-    if: github.event_name == 'push' && github.ref == 'refs/heads/beta'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/beta' || github.ref == 'refs/heads/stable')
     permissions:
       pages: write
       id-token: write

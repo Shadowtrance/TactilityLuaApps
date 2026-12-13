@@ -37,10 +37,10 @@ git push origin beta
 ```
 
 Only pushes to `beta` or `stable` publish; pull requests and `main` just build.
-Pages hosts one catalog at a time because a deployment replaces the whole site,
-so the workflow currently publishes `beta` only. A `stable` push builds and
-bundles the stable catalog but does not deploy it; move the Pages condition when
-stable becomes the public catalog.
+A Pages deployment replaces the whole site, so each publish also copies the
+other channel's last catalog from its Actions artifact. `apps/stable/<major>`
+and `apps/beta/<major>` therefore stay online together, and the landing page
+lists the stable catalog when there is one.
 
 ## Use it on a device
 
