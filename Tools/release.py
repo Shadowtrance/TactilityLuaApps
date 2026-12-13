@@ -250,6 +250,19 @@ def next_steps(report: Report) -> list[str]:
     return steps
 
 
+def describe_ci(value: str) -> str:
+    if not value:
+        return ""
+    return {
+        "success": "CI passed",
+        "failure": "CI failed",
+        "cancelled": "CI cancelled",
+        "in_progress": "CI running",
+        "queued": "CI queued",
+        "skipped": "",
+    }.get(value, f"CI {value}")
+
+
 def print_report(report: Report) -> None:
     print(f"Tactility release manager  ·  {report.firmware_commit or 'firmware not found'}")
     print()
@@ -257,7 +270,8 @@ def print_report(report: Report) -> None:
     for channel in report.firmware:
         sdk = "SDK published" if channel.sdk_published else "SDK missing"
         tag = f"tag {channel.tag}" if channel.tag else "no tag at head"
-        ci = f"  CI {channel.ci}" if channel.ci else ""
+        ci = describe_ci(channel.ci)
+        ci = f"  {ci}" if ci else ""
         print(
             f"  {channel.name:6} {channel.version:14} {channel.commit:8} "
             f"{tag:20} {sdk}{ci}"
