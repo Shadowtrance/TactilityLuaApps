@@ -13,6 +13,7 @@ and deploys it to GitHub Pages.
 | `Apps/LuaRuntime` | The runtime package: `lua_runtime` module, the **Lua** companion, the hidden script runner and the **Lua Apps** manager. |
 | `Scripts/*.lua` | Packaged as one app each, with the id `tactility.lua.<file name>`. |
 | `tactility.properties` | The base SDK version (`sdk.version`). The git branch chooses the channel. |
+| `Tools/release.py` | Release status: firmware channels, SDKs, apps branches and live catalogs. |
 | `site/index.html` | The landing page for the Pages site. `apps/<catalog>/` is added next to it on deploy. |
 | `.github/workflows/publish.yml` | Build, bundle and deploy. |
 
@@ -23,8 +24,8 @@ branch you push to picks both:
 
 | Branch | SDK that `tt` uses | Catalog | Publishes |
 |---|---|---|---|
-| `main` | `0.8.0-dev` (development) | none | no, it only builds |
-| `beta` | newest `0.8.0-beta.N` | `apps/beta/0.8/` | yes |
+| `main` | `0.9.0-dev` (development) | none | no, it only builds |
+| `beta` | newest `0.9.0-beta.N` | `apps/beta/0.9/` | yes |
 | `stable` | `0.8.0` | `apps/stable/0.8/` | yes |
 
 `main` is where development happens. Promote it by merging `main` into `beta`
@@ -41,6 +42,13 @@ A Pages deployment replaces the whole site, so each publish also copies the
 other channel's last catalog from its Actions artifact. `apps/stable/<major>`
 and `apps/beta/<major>` therefore stay online together, and the landing page
 lists the stable catalog when there is one.
+
+## Release status
+
+`py Tools\release.py` compares the firmware channels, their published SDKs, the
+apps branches and the live catalogs, and prints the next promotion or version
+bump. Use `--ci` for the latest Actions result and `--check` to exit 1 on drift.
+See [Tools/README.md](Tools/README.md).
 
 ## Use it on a device
 

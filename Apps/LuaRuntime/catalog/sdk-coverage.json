@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-09T16:13:36",
-  "sdk": "C:\\Users\\teron\\.tactility\\sdk\\0.8.0-dev\\platform-esp32p4\\TactilitySDK",
+  "generated_at": "2026-12-13T18:38:19",
+  "sdk": "C:\\Users\\teron\\.tactility\\sdk\\0.9.0-dev\\platform-esp32p4\\TactilitySDK",
   "firmware": "C:\\Users\\teron\\espidf-projects\\TactilityWork",
-  "sdk_version": "0.8.0-dev",
+  "sdk_version": "0.9.0-dev",
   "idf_version": "6.1",
-  "sdk_commit": "721ed93115a1f4486ad941f702c137c6c057e697",
-  "firmware_commit": "721ed931",
+  "sdk_commit": "34c2fcbf491022f92832eff9e785a1d56254b73e",
+  "firmware_commit": "34c2fcbf",
   "firmware_dirty": false,
   "symbols": [
     {
@@ -644,7 +644,7 @@
       "module": "TactilityKernel",
       "name": "power_supply_power_off",
       "status": "bound",
-      "header": "tactility/drivers/power_supply.h",
+      "header": "",
       "source": "export",
       "note": ""
     },
@@ -668,7 +668,7 @@
       "module": "TactilityKernel",
       "name": "power_supply_supports_power_off",
       "status": "bound",
-      "header": "tactility/drivers/power_supply.h",
+      "header": "",
       "source": "export",
       "note": ""
     },
@@ -1419,6 +1419,14 @@
     {
       "module": "TactilityKernel",
       "name": "POINTER_TYPE",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "POWER_CONTROLLER_TYPE",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -2970,6 +2978,14 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "gpio_controller_get_flags",
+      "status": "unbound",
+      "header": "tactility/drivers/gpio_controller.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "gpio_controller_init_descriptors",
       "status": "unbound",
       "header": "tactility/drivers/gpio_controller.h",
@@ -3570,6 +3586,38 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "power_controller_request",
+      "status": "unbound",
+      "header": "tactility/drivers/power_controller.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "power_controller_supports",
+      "status": "unbound",
+      "header": "tactility/drivers/power_controller.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "power_is_supported",
+      "status": "unbound",
+      "header": "tactility/power.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "power_request",
+      "status": "unbound",
+      "header": "tactility/power.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "power_supply_is_quick_charge_enabled",
       "status": "unbound",
       "header": "tactility/drivers/power_supply.h",
@@ -3986,9 +4034,17 @@
     },
     {
       "module": "TactilityKernel",
+      "name": "safe_mode_is_active",
+      "status": "unbound",
+      "header": "tactility/safe_mode.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
       "name": "sleep_controller_deep_sleep",
       "status": "unbound",
-      "header": "tactility/drivers/sleep_controller.h",
+      "header": "",
       "source": "export",
       "note": ""
     },
@@ -4021,6 +4077,110 @@
       "name": "spi_controller_unlock_bus_of",
       "status": "unbound",
       "header": "tactility/drivers/spi_controller.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_callback_add",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_callback_remove",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_emit",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_get_data",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_poll",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_subscribe",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_event_unsubscribe",
+      "status": "unbound",
+      "header": "tactility/system_event.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_restart",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_restart_is_supported",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_restart_set_function",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_time_is_synced",
+      "status": "unbound",
+      "header": "tactility/system_time.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_time_set",
+      "status": "unbound",
+      "header": "tactility/system_time.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "system_time_set_function",
+      "status": "unbound",
+      "header": "tactility/system_time.h",
       "source": "export",
       "note": ""
     },
@@ -4251,6 +4411,14 @@
     {
       "module": "TactilityKernel",
       "name": "timer_set_callback_priority",
+      "status": "unbound",
+      "header": "tactility/concurrent/timer.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "timer_set_interval_from_callback",
       "status": "unbound",
       "header": "tactility/concurrent/timer.h",
       "source": "export",
@@ -4685,6 +4853,14 @@
       "name": "usb_msc_eject",
       "status": "unbound",
       "header": "tactility/drivers/usb_host_msc.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "TactilityKernel",
+      "name": "utf8_next",
+      "status": "unbound",
+      "header": "tactility/utf8.h",
       "source": "export",
       "note": ""
     },
@@ -5802,6 +5978,14 @@
     },
     {
       "module": "binfont-module",
+      "name": "binfont_measure_text_x16",
+      "status": "declared",
+      "header": "binfont/render.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "binfont-module",
       "name": "binfont_open_file",
       "status": "declared",
       "header": "binfont/binfont.h",
@@ -6074,6 +6258,14 @@
     },
     {
       "module": "graphics-module",
+      "name": "pixel_buffer_adopt",
+      "status": "declared",
+      "header": "graphics/pixel_buffer.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "graphics-module",
       "name": "pixel_buffer_blit",
       "status": "declared",
       "header": "graphics/pixel_buffer.h",
@@ -6198,6 +6390,14 @@
       "status": "declared",
       "header": "graphics/pixel_buffer.h",
       "source": "header",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "esp_crt_bundle_attach",
+      "status": "bound",
+      "header": "",
+      "source": "export",
       "note": ""
     },
     {
@@ -6330,6 +6530,30 @@
     },
     {
       "module": "http-module",
+      "name": "esp_netif_find_if",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "esp_netif_get_default_netif",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "esp_netif_get_flags",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "esp_netif_get_handle_from_ifkey",
       "status": "unbound",
       "header": "",
@@ -6338,7 +6562,23 @@
     },
     {
       "module": "http-module",
+      "name": "esp_netif_get_ifkey",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "esp_netif_get_ip_info",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "esp_netif_is_netif_up",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -6650,7 +6890,31 @@
     },
     {
       "module": "http-module",
+      "name": "ip6addr_aton",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "ip_addr_any",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "ipaddr_addr",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "ipaddr_ntoa",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -6690,6 +6954,22 @@
     },
     {
       "module": "http-module",
+      "name": "lwip_freeaddrinfo",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "lwip_getaddrinfo",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "lwip_gethostbyname",
       "status": "unbound",
       "header": "",
@@ -6714,6 +6994,38 @@
     },
     {
       "module": "http-module",
+      "name": "lwip_htonl",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "lwip_htons",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "lwip_inet_ntop",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "lwip_inet_pton",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "lwip_listen",
       "status": "unbound",
       "header": "",
@@ -6723,6 +7035,14 @@
     {
       "module": "http-module",
       "name": "lwip_recv",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "lwip_recvfrom",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -6746,6 +7066,14 @@
     },
     {
       "module": "http-module",
+      "name": "lwip_sendto",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "lwip_setsockopt",
       "status": "unbound",
       "header": "",
@@ -6754,7 +7082,119 @@
     },
     {
       "module": "http-module",
+      "name": "lwip_shutdown",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
       "name": "lwip_socket",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "mem_calloc",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "mem_free",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "mem_malloc",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_list",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_remove",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_set_down",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_set_link_down",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_set_link_up",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "netif_set_up",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "pbuf_alloc",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "pbuf_copy_partial",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "pbuf_free",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "pbuf_take",
       "status": "unbound",
       "header": "",
       "source": "export",
@@ -6774,6 +7214,166 @@
       "status": "unbound",
       "header": "http/types.h",
       "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "sys_now",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "sys_thread_tcpip",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "sys_timeout",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "sys_untimeout",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "tcpip_api_call",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "tcpip_callback",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "tcpip_input",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "tcpip_try_callback",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_bind",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_bind_netif",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_new",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_recv",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_remove",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "http-module",
+      "name": "udp_sendto",
+      "status": "unbound",
+      "header": "",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_decode",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_decode_blocks",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_decode_file",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_decode_file_blocks",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_get_file_info",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
+      "note": ""
+    },
+    {
+      "module": "jpeg-module",
+      "name": "jpeg_get_info",
+      "status": "declared",
+      "header": "jpeg/jpeg.h",
+      "source": "header",
       "note": ""
     },
     {
@@ -13979,6 +14579,14 @@
     {
       "module": "lvgl-module",
       "name": "lvgl_svg_rasterize_file",
+      "status": "unbound",
+      "header": "lvgl/svg.h",
+      "source": "export",
+      "note": ""
+    },
+    {
+      "module": "lvgl-module",
+      "name": "lvgl_svg_rasterize_file_fit",
       "status": "unbound",
       "header": "lvgl/svg.h",
       "source": "export",
