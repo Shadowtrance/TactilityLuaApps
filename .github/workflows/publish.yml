@@ -20,8 +20,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  # beta and stable publish to the same site, so their whole runs are serialized
+  # (the next one re-reads the other channel's freshly published artifact).
+  # Other refs get a build queue of their own.
+  group: ${{ (github.ref == 'refs/heads/beta' || github.ref == 'refs/heads/stable') && 'publish' || format('build-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/beta' && github.ref != 'refs/heads/stable' }}
 
 jobs:
   # Repository checks that don't need the app build. The catalog check needs
